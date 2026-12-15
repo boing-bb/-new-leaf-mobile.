@@ -652,6 +652,43 @@ class InputOverlay(context: Context?, attrs: AttributeSet?) :
         }
     }
 
+    // AI-assisted: move virtual controls away from New Leaf's lower-screen touch area.
+    fun configureAnimalCrossingControls() {
+        if (resources.configuration.orientation != Configuration.ORIENTATION_LANDSCAPE ||
+            preferences.getBoolean("NewLeafControlsConfigured", false)
+        ) {
+            return
+        }
+
+        var maxX = width.toFloat()
+        var maxY = height.toFloat()
+        if (maxY > maxX) {
+            val temp = maxX
+            maxX = maxY
+            maxY = temp
+        }
+        val cutout = ViewCompat.getRootWindowInsets(this)?.displayCutout
+        maxX -= (cutout?.safeInsetLeft?.plus(cutout.safeInsetRight) ?: 0)
+        maxY -= (cutout?.safeInsetTop?.plus(cutout.safeInsetBottom) ?: 0)
+
+        val editor = preferences.edit()
+        fun place(button: Int, x: Float, y: Float) {
+            editor.putFloat("$button-X", maxX * x)
+            editor.putFloat("$button-Y", maxY * y)
+        }
+
+        place(NativeLibrary.ButtonType.BUTTON_A, 0.95f, 0.30f)
+        place(NativeLibrary.ButtonType.BUTTON_B, 0.88f, 0.39f)
+        place(NativeLibrary.ButtonType.BUTTON_X, 0.88f, 0.21f)
+        place(NativeLibrary.ButtonType.BUTTON_Y, 0.82f, 0.30f)
+        place(NativeLibrary.ButtonType.STICK_C, 0.72f, 0.30f)
+        place(NativeLibrary.ButtonType.BUTTON_ZR, 0.96f, 0.12f)
+        place(NativeLibrary.ButtonType.TRIGGER_R, 0.96f, 0.02f)
+        place(Hotkey.COMBO_BUTTON.button, 0.72f, 0.12f)
+        editor.putBoolean("NewLeafControlsConfigured", true).apply()
+        refreshControls()
+    }
+
     fun refreshControls() {
         // Remove all the overlay buttons from the HashSet.
         overlayButtons.clear()
