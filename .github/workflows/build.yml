@@ -2,7 +2,7 @@ name: citra-build
 
 on:
   push:
-    branches: [ "*" ]
+    branches: [ "*", "feature/mobile-single-screen" ]
     tags: [ "*" ]
   pull_request:
     branches: [ master ]
