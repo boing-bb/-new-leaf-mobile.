@@ -1,7 +1,13 @@
 # AI-assisted change disclosure
 
-This branch contains a small AI-assisted, title-specific behavior change:
-pressing the Nintendo 3DS Y button in Animal Crossing: New Leaf toggles between
-the existing hybrid two-screen layout and the existing single-screen layout.
-The implementation is limited to small snippets; no upstream issue or pull
+This branch contains a small AI-assisted, title-specific behavior change for
+Animal Crossing: New Leaf (USA, title ID 0004000000086300):
+
+- The emulator selects the existing hybrid two-screen layout when the game starts.
+- Pressing the Nintendo 3DS Y button toggles between the hybrid layout and the
+  existing single-screen layout, so the lower screen is hidden while pockets
+  are open and restored when they close.
+- The toggle is connected to both on-screen controls and mapped gamepad input.
+
+The implementation is limited to small snippets. No upstream issue or pull
 request was created by an AI agent.
