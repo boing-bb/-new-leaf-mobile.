@@ -678,7 +678,7 @@ class InputOverlay(context: Context?, attrs: AttributeSet?) :
         }
 
         place(NativeLibrary.ButtonType.BUTTON_A, 0.95f, 0.30f)
-        place(NativeLibrary.ButtonType.BUTTON_B, 0.88f, 0.39f)
+        place(NativeLibrary.ButtonType.BUTTON_B, 0.88f, 0.37f)
         place(NativeLibrary.ButtonType.BUTTON_X, 0.88f, 0.21f)
         place(NativeLibrary.ButtonType.BUTTON_Y, 0.82f, 0.30f)
         place(NativeLibrary.ButtonType.STICK_C, 0.72f, 0.30f)
