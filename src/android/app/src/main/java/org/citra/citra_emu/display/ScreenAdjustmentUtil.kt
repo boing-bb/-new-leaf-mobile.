@@ -78,6 +78,21 @@ class ScreenAdjustmentUtil(private val context: Context, private val windowManag
         NativeLibrary.updateFramebuffer(NativeLibrary.isPortraitMode())
     }
 
+    // AI-assisted, title-specific behavior: hide the lower screen while New Leaf pockets are open.
+    fun toggleAnimalCrossingInventoryLayout() {
+        if (NativeLibrary.getRunningTitleId() != 0x0004000000086300L) {
+            return
+        }
+
+        val currentLayout = CitraSettings.activeSettings.get(IntSetting.SCREEN_LAYOUT)
+        val nextLayout = when (currentLayout) {
+            ScreenLayout.HYBRID_SCREEN.int -> ScreenLayout.SINGLE_SCREEN.int
+            ScreenLayout.SINGLE_SCREEN.int -> ScreenLayout.HYBRID_SCREEN.int
+            else -> return
+        }
+        changeScreenOrientation(nextLayout)
+    }
+
     fun changeSecondaryOrientation(layoutOption: Int) {
         CitraSettings.activeSettings.setByCurrentState(
             IntSetting.SECONDARY_DISPLAY_LAYOUT,
