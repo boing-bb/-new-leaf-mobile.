@@ -60,7 +60,10 @@ class GamepadEventHandler(
 
         for (button in buttons) {
             Log.debug("Button pressed: " + button)
-            currentlyPressedButtons.add(button)
+            val isNewPress = currentlyPressedButtons.add(button)
+            if (isNewPress && button == NativeLibrary.ButtonType.BUTTON_Y) {
+                screenAdjustmentUtil.toggleAnimalCrossingInventoryLayout()
+            }
             if (button == Hotkey.ENABLE.button) {
                 handled = true
             } else if (hotkeyButtons.contains(button)) {
