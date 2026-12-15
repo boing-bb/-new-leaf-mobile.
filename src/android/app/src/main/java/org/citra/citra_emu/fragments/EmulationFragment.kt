@@ -165,6 +165,7 @@ class EmulationFragment :
                 requireContext(),
                 requireActivity().windowManager
             )
+        screenAdjustmentUtil.prepareAnimalCrossingHybridLayout(game.titleId)
         EmulationLifecycleUtil.addPauseResumeHook(onPause)
         EmulationLifecycleUtil.addShutdownHook(onShutdown)
     }
