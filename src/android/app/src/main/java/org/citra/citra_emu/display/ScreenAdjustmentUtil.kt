@@ -85,12 +85,19 @@ class ScreenAdjustmentUtil(private val context: Context, private val windowManag
         }
 
         val currentLayout = CitraSettings.activeSettings.get(IntSetting.SCREEN_LAYOUT)
-        val nextLayout = when (currentLayout) {
-            ScreenLayout.HYBRID_SCREEN.int -> ScreenLayout.SINGLE_SCREEN.int
-            ScreenLayout.SINGLE_SCREEN.int -> ScreenLayout.HYBRID_SCREEN.int
-            else -> return
+        val nextLayout = if (currentLayout == ScreenLayout.SINGLE_SCREEN.int) {
+            ScreenLayout.HYBRID_SCREEN.int
+        } else {
+            ScreenLayout.SINGLE_SCREEN.int
         }
         changeScreenOrientation(nextLayout)
+    }
+
+    // AI-assisted: initialize New Leaf in the integrated two-screen layout.
+    fun prepareAnimalCrossingHybridLayout(titleId: Long) {
+        if (titleId == 0x0004000000086300L) {
+            changeScreenOrientation(ScreenLayout.HYBRID_SCREEN.int)
+        }
     }
 
     fun changeSecondaryOrientation(layoutOption: Int) {
