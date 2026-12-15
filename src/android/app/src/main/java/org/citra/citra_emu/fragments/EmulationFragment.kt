@@ -91,6 +91,7 @@ class EmulationFragment :
 
     private lateinit var emulationState: EmulationState
     private var perfStatsUpdater: Runnable? = null
+    private var layoutBeforeInGameMenu: Int? = null
 
     private val emulationActivity: EmulationActivity
         get() = (requireActivity() as EmulationActivity)
@@ -227,6 +228,12 @@ class EmulationFragment :
             }
 
             override fun onDrawerOpened(drawerView: View) {
+                if (game.titleId == 0x0004000000086300L) {
+                    layoutBeforeInGameMenu = activeSettings.get(IntSetting.SCREEN_LAYOUT)
+                    if (layoutBeforeInGameMenu == ScreenLayout.HYBRID_SCREEN.int) {
+                        screenAdjustmentUtil.changeScreenOrientation(ScreenLayout.SINGLE_SCREEN.int)
+                    }
+                }
                 binding.drawerLayout.setDrawerLockMode(DrawerLayout.LOCK_MODE_UNLOCKED)
                 binding.surfaceInputOverlay.isClickable = false
                 binding.surfaceInputOverlay.isFocusable = false
@@ -234,6 +241,12 @@ class EmulationFragment :
             }
 
             override fun onDrawerClosed(drawerView: View) {
+                if (game.titleId == 0x0004000000086300L &&
+                    layoutBeforeInGameMenu == ScreenLayout.HYBRID_SCREEN.int
+                ) {
+                    screenAdjustmentUtil.changeScreenOrientation(ScreenLayout.HYBRID_SCREEN.int)
+                }
+                layoutBeforeInGameMenu = null
                 binding.drawerLayout.setDrawerLockMode(EmulationMenuSettings.drawerLockMode)
                 binding.surfaceInputOverlay.isClickable = true
                 binding.surfaceInputOverlay.isFocusable = true
