@@ -201,6 +201,11 @@ class EmulationFragment :
             return
         }
         binding.surfaceEmulation.holder.addCallback(this)
+        if (game.titleId == 0x0004000000086300L) {
+            binding.surfaceInputOverlay.post {
+                binding.surfaceInputOverlay.configureAnimalCrossingControls()
+            }
+        }
         binding.doneControlConfig.setOnClickListener {
             binding.doneControlConfig.visibility = View.GONE
             binding.surfaceInputOverlay.setIsInEditMode(false)
