@@ -1,4 +1,5 @@
 name: citra-build
+# Re-run Android build after enabling repository Actions.
 
 on:
   push:
