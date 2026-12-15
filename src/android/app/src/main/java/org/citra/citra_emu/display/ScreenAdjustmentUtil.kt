@@ -93,10 +93,14 @@ class ScreenAdjustmentUtil(private val context: Context, private val windowManag
         changeScreenOrientation(nextLayout)
     }
 
-    // AI-assisted: initialize New Leaf in the integrated two-screen layout.
+    // AI-assisted: initialize New Leaf in the integrated two-screen layout before emulation starts.
     fun prepareAnimalCrossingHybridLayout(titleId: Long) {
         if (titleId == 0x0004000000086300L) {
-            changeScreenOrientation(ScreenLayout.HYBRID_SCREEN.int)
+            CitraSettings.activeSettings.setByCurrentState(
+                IntSetting.SCREEN_LAYOUT,
+                ScreenLayout.HYBRID_SCREEN.int
+            )
+            SettingsFile.saveSetting(IntSetting.SCREEN_LAYOUT, CitraSettings.activeSettings)
         }
     }
 
