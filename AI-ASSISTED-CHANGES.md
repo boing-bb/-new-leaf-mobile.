@@ -10,6 +10,8 @@ Animal Crossing: New Leaf (USA, title ID 0004000000086300):
 - The toggle is connected to both on-screen controls and mapped gamepad input.
 - The lower screen is also hidden while the emulator's in-game drawer is open,
   then restored to its previous visibility when the drawer closes.
+- On first launch, virtual buttons are moved above the lower-screen area so
+  touchscreen map and dialogue controls remain accessible.
 
 The implementation is limited to small snippets. No upstream issue or pull
 request was created by an AI agent.
