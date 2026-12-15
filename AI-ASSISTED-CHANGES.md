@@ -8,6 +8,8 @@ Animal Crossing: New Leaf (USA, title ID 0004000000086300):
   existing single-screen layout, so the lower screen is hidden while pockets
   are open and restored when they close.
 - The toggle is connected to both on-screen controls and mapped gamepad input.
+- The lower screen is also hidden while the emulator's in-game drawer is open,
+  then restored to its previous visibility when the drawer closes.
 
 The implementation is limited to small snippets. No upstream issue or pull
 request was created by an AI agent.
