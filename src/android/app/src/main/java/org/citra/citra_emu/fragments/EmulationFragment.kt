@@ -235,7 +235,7 @@ class EmulationFragment :
             override fun onDrawerOpened(drawerView: View) {
                 if (ScreenAdjustmentUtil.isAnimalCrossingNewLeaf(game.titleId)) {
                     layoutBeforeInGameMenu = activeSettings.get(IntSetting.SCREEN_LAYOUT)
-                    if (layoutBeforeInGameMenu == ScreenLayout.HYBRID_SCREEN.int) {
+                    if (layoutBeforeInGameMenu == ScreenLayout.ANIMAL_CROSSING_OVERLAY.int) {
                         screenAdjustmentUtil.changeScreenOrientation(ScreenLayout.SINGLE_SCREEN.int)
                     }
                 }
@@ -249,7 +249,7 @@ class EmulationFragment :
                 if (ScreenAdjustmentUtil.isAnimalCrossingNewLeaf(game.titleId) &&
                     layoutBeforeInGameMenu == ScreenLayout.HYBRID_SCREEN.int
                 ) {
-                    screenAdjustmentUtil.changeScreenOrientation(ScreenLayout.HYBRID_SCREEN.int)
+                    screenAdjustmentUtil.changeScreenOrientation(ScreenLayout.ANIMAL_CROSSING_OVERLAY.int)
                 }
                 layoutBeforeInGameMenu = null
                 binding.drawerLayout.setDrawerLockMode(EmulationMenuSettings.drawerLockMode)
