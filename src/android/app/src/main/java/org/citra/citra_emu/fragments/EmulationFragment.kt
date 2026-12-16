@@ -766,6 +766,16 @@ class EmulationFragment :
             override fun run() {
                 if (_binding == null || !isAdded) return
 
+                if (NativeLibrary.getRunningTitleId() != NEW_LEAF_DECOMP_TARGET_TITLE_ID) {
+                    inventorySlotViews.forEachIndexed { index, slot ->
+                        slot.text = "—"
+                        slot.contentDescription = "Espaço ${index + 1}; leitura bloqueada por segurança"
+                    }
+                    inventoryStatus.text =
+                        "Leitura bloqueada: ainda não há mapeamento validado para esta edição."
+                    return
+                }
+
                 val snapshot = NativeLibrary.getNewLeafInventorySnapshot()
                 if (snapshot.size == 0x50) {
                     for (index in 0 until 16) {
@@ -2110,6 +2120,7 @@ class EmulationFragment :
     }
 
     companion object {
+        private const val NEW_LEAF_DECOMP_TARGET_TITLE_ID = 0x0004000000086300L
         private const val NEW_LEAF_WA_US_TITLE_ID = 0x0004000000198E00L
         private val perfStatsUpdateHandler = Handler(Looper.myLooper()!!)
     }
