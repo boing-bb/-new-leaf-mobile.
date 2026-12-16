@@ -38,7 +38,8 @@ enum class PortraitScreenLayout(val int: Int) {
     // These must match what is defined in src/common/settings.h
     TOP_FULL_WIDTH(0),
     CUSTOM_PORTRAIT_LAYOUT(1),
-    ORIGINAL(2);
+    ORIGINAL(2),
+    ANIMAL_CROSSING_OVERLAY(3);
 
     companion object {
         fun from(int: Int): PortraitScreenLayout =
