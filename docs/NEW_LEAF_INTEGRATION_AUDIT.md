@@ -263,3 +263,5 @@ This is a static source check only. No Gradle/CMake build, emulator run, device 
 - The standalone Welcome amiibo overlay now states that real inventory reading is disabled because its executable mapping has not been validated. This prevents the UI from implying that the placeholder is a real player inventory.
 - The current sampler gate remains on `0x0004000000086300`; the standalone overlay gate remains on `0x0004000000198E00`. They intentionally do not connect yet.
 - This change affects presentation and truthfulness only; no memory access, game writes, compilation, or runtime testing was added.
+
+- The Android overlay now checks the running title ID before calling the JNI snapshot getter. Because the overlay is currently enabled only for the standalone title (`0x0004000000198E00`) and the sampler is gated to the decomp target (`0x0004000000086300`), the updater exits immediately with a safety explanation instead of polling every 250 ms for a snapshot that cannot be produced.
