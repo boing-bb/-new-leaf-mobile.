@@ -5,8 +5,11 @@ on:
   push:
     branches:
       - new-leaf-android-app
+      - integration/new-leaf-mobile-unified
     paths:
       - 'src/android/**'
+      - 'src/common/**'
+      - 'src/core/**'
       - '.ci/android.sh'
       - '.github/workflows/new-leaf-android-apk.yml'
 
@@ -19,7 +22,7 @@ concurrency:
 
 jobs:
   build-apk:
-    name: Build vanilla Android APK
+    name: Build New Leaf Mobile Android APK
     runs-on: ubuntu-latest
     steps:
       - name: Checkout source and submodules

@@ -30,6 +30,7 @@ import kotlin.math.min
 import org.citra.citra_emu.CitraApplication
 import org.citra.citra_emu.NativeLibrary
 import org.citra.citra_emu.R
+import org.citra.citra_emu.display.ScreenAdjustmentUtil
 import org.citra.citra_emu.features.input.Hotkey
 import org.citra.citra_emu.features.settings.model.BooleanSetting
 import org.citra.citra_emu.features.settings.model.CitraSettings
@@ -50,7 +51,13 @@ class InputOverlay(context: Context?, attrs: AttributeSet?) :
     private val overlayButtons: MutableSet<InputOverlayDrawableButton> = HashSet()
     private val overlayDpads: MutableSet<InputOverlayDrawableDpad> = HashSet()
     private val overlayJoysticks: MutableSet<InputOverlayDrawableJoystick> = HashSet()
+    private val screenAdjustmentUtil by lazy {
+        val activity = NativeLibrary.sEmulationActivity.get()
+            ?: throw IllegalStateException("EmulationActivity is unavailable")
+        ScreenAdjustmentUtil(activity, activity.windowManager)
+    }
     private var isInEditMode = false
+    private var shouldApplyNewLeafDefaults = false
     private var buttonBeingConfigured: InputOverlayDrawableButton? = null
     private var dpadBeingConfigured: InputOverlayDrawableDpad? = null
     private var joystickBeingConfigured: InputOverlayDrawableJoystick? = null
@@ -61,6 +68,7 @@ class InputOverlay(context: Context?, attrs: AttributeSet?) :
     init {
         if (!preferences.getBoolean("OverlayInit", false)) {
             defaultOverlay()
+            shouldApplyNewLeafDefaults = true
         }
 
         // Reset 3ds touchscreen pointer ID
@@ -209,7 +217,11 @@ class InputOverlay(context: Context?, attrs: AttributeSet?) :
                     }
                     anyOverlayStateChanged = true
                     // TODO - switch these to using standard hotkey buttons instead of nativelibrary buttons
-                    if (button.id == NativeLibrary.ButtonType.BUTTON_SWAP &&
+                    if (button.id == NativeLibrary.ButtonType.BUTTON_Y &&
+                        button.status == NativeLibrary.ButtonState.PRESSED
+                    ) {
+                        screenAdjustmentUtil.toggleAnimalCrossingInventoryLayout()
+                    } else if (button.id == NativeLibrary.ButtonType.BUTTON_SWAP &&
                         button.status == NativeLibrary.ButtonState.PRESSED
                     ) {
                         swapScreen()
@@ -640,6 +652,40 @@ class InputOverlay(context: Context?, attrs: AttributeSet?) :
                 )
             )
         }
+    }
+
+    // Set a one-time mobile layout for New Leaf without changing the standard control editor.
+    fun configureAnimalCrossingControls() {
+        // Never overwrite a control layout that existed before this New Leaf setup.
+        if (!shouldApplyNewLeafDefaults || preferences.getBoolean("NewLeafControlsConfigured", false)) return
+        val portrait = resources.configuration.orientation == Configuration.ORIENTATION_PORTRAIT
+        val suffix = if (portrait) "-Portrait" else ""
+        val maxX = width.toFloat()
+        val maxY = height.toFloat()
+        if (maxX <= 0f || maxY <= 0f) return
+
+        val editor = preferences.edit()
+        fun place(button: Int, x: Float, y: Float) {
+            editor.putFloat("$button$suffix-X", maxX * x)
+            editor.putFloat("$button$suffix-Y", maxY * y)
+        }
+        if (portrait) {
+            place(NativeLibrary.ButtonType.BUTTON_A, 0.88f, 0.76f)
+            place(NativeLibrary.ButtonType.BUTTON_B, 0.78f, 0.86f)
+            place(NativeLibrary.ButtonType.BUTTON_X, 0.78f, 0.66f)
+            place(NativeLibrary.ButtonType.BUTTON_Y, 0.68f, 0.76f)
+            place(NativeLibrary.ButtonType.BUTTON_ZR, 0.91f, 0.16f)
+            place(NativeLibrary.ButtonType.TRIGGER_R, 0.88f, 0.05f)
+        } else {
+            place(NativeLibrary.ButtonType.BUTTON_A, 0.94f, 0.62f)
+            place(NativeLibrary.ButtonType.BUTTON_B, 0.86f, 0.72f)
+            place(NativeLibrary.ButtonType.BUTTON_X, 0.86f, 0.52f)
+            place(NativeLibrary.ButtonType.BUTTON_Y, 0.78f, 0.62f)
+            place(NativeLibrary.ButtonType.BUTTON_ZR, 0.94f, 0.18f)
+            place(NativeLibrary.ButtonType.TRIGGER_R, 0.88f, 0.06f)
+        }
+        editor.putBoolean("NewLeafControlsConfigured", true).apply()
+        refreshControls()
     }
 
     fun refreshControls() {
