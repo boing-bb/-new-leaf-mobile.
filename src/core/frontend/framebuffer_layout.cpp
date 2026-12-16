@@ -504,6 +504,22 @@ FramebufferLayout FrameLayoutFromResolutionScale(u32 res_scale, bool is_secondar
             height = (Core::kScreenTopHeight + Core::kScreenBottomHeight) * res_scale;
             layout = PortraitOriginalLayout(width, height, Settings::values.swap_screen.GetValue());
             break;
+#ifdef ANDROID
+        case Settings::PortraitLayoutOption::AnimalCrossingOverlay:
+            width = (Settings::values.swap_screen.GetValue() ? Core::kScreenBottomWidth
+                                                             : Core::kScreenTopWidth) *
+                    res_scale;
+            height = (Settings::values.swap_screen.GetValue() ? Core::kScreenBottomHeight
+                                                              : Core::kScreenTopHeight) *
+                     res_scale;
+            if (Settings::values.upright_screen.GetValue()) {
+                std::swap(width, height);
+            }
+            layout = AnimalCrossingOverlayFrameLayout(
+                width, height, Settings::values.swap_screen.GetValue(),
+                Settings::values.upright_screen.GetValue());
+            break;
+#endif
         }
     } else {
         auto layout_option = Settings::values.layout_option.GetValue();
