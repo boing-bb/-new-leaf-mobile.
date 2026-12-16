@@ -75,3 +75,22 @@ The separate `ACNLWA-Decomp` repository is much smaller in scope than its name m
 ### Practical consequence
 
 Prioritize Vapecord as a map of New Leaf runtime state and UI identifiers, while treating ACNLWA-Decomp as a limited source of data-format/reversing notes. For the user's USA Welcome amiibo build (`0004000000198E00`), first verify the exact game revision and the corresponding USAWA profile before attempting a read-only inventory detector. Do not reuse Vapecord's implementation wholesale: its PolyForm Noncommercial 1.0.0 license and custom framework dependency need to be respected.
+
+
+## 3GX build pipeline investigation (2026-12-16)
+
+- The current Azahar loader supports the 3GX v2 and v3 containers. The loader rejects console-only compatibility flags and checks the plugin target Title ID before mapping code. The first probe must therefore declare the USA Welcome amiibo Title ID and Azahar/Citra compatibility explicitly.
+- Android loading is not merely theoretical: current community instructions document installing title-specific 3GX plugins in Azahar Android's SDMC directory and enabling the system plugin-loader setting. This validates the host-side route in principle, but does not prove our future New Leaf plugin will load until we test it.
+- Building a 3GX is a separate ARM11/devkitARM toolchain task, not an Android NDK task. The known build chain is devkitARM + libctru + a compatible linker script + the current 3gxtool container packer.
+- Important packer constraint: use the current ThePixellizerOSS 3gxtool build that emits the `3GX$0002` container. Older 3gxtool forks can emit `3GX$0001`, which builds successfully but is rejected by modern loaders.
+- A public MIT-licensed raw-plugin template (CTRComposer) demonstrates a buildable route without depending on CTRPluginFramework. It includes a minimal ARM plugin bootstrap and a Linux CI recipe that builds the current 3gxtool from source. We can use its documented build architecture as a reference, while writing a small New Leaf-specific probe rather than importing its unrelated UI/game features.
+- CTRPluginFramework remains an alternative, but it adds a custom framework library dependency. For the first no-gameplay-write probe, the raw libctru route is smaller and easier to audit. Do not bring Vapecord code or its PolyForm Noncommercial dependency into the probe.
+- The first plugin will do only three things: identify itself in loader metadata, verify it is running under Title ID `0004000000198E00`, and emit a harmless visible/log marker. It will not patch game code, write gameplay memory, or read inventory addresses.
+- Build acceptance checks: verify the output starts with `3GX$0002`, inspect its metadata/target list, and upload the `.3gx` as a CI artifact. Only after Android confirms the marker should we add a read-only inventory detector.
+
+### Android validation references
+
+- Azahar release notes: https://github.com/azahar-emu/azahar/releases (3GX v3 support).
+- Android installation path and loader setting documented by the community: https://github.com/samaBR85/Gen6CTRPluginFrameworkOverhauled
+- MIT raw 3GX template and reproducible Linux build recipe: https://github.com/samaBR85/CTRComposer
+- Current 3gxtool build source: https://gitlab.com/thepixellizeross/3gxtool
