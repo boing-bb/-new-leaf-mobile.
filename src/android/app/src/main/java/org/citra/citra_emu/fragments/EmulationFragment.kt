@@ -523,33 +523,131 @@ class EmulationFragment :
         val density = resources.displayMetrics.density
         fun dp(value: Int) = (value * density).toInt()
 
+        // Visual prototype only: it does not read or modify game memory.
+        val mapPreview = com.google.android.material.card.MaterialCardView(requireContext()).apply {
+            radius = dp(12).toFloat()
+            cardElevation = dp(4).toFloat()
+            setCardBackgroundColor(android.graphics.Color.rgb(247, 242, 229))
+            addView(
+                TextView(requireContext()).apply {
+                    text = "MAPA\nPRÉVIA"
+                    gravity = Gravity.CENTER
+                    textAlignment = View.TEXT_ALIGNMENT_CENTER
+                    textSize = 11f
+                    setTextColor(android.graphics.Color.rgb(36, 39, 31))
+                    setTypeface(typeface, android.graphics.Typeface.BOLD)
+                    setPadding(dp(8), dp(6), dp(8), dp(6))
+                },
+                ViewGroup.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.MATCH_PARENT
+                )
+            )
+        }
+        val mapParams = CoordinatorLayout.LayoutParams(dp(76), dp(58))
+        mapParams.gravity = Gravity.TOP or Gravity.END
+        mapParams.setMargins(dp(12), dp(12), dp(12), dp(12))
+        binding.coordinatorLayout.addView(mapPreview, mapParams)
+
         val panelContent = LinearLayout(requireContext()).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(16), dp(16), dp(16), dp(12))
+            setPadding(dp(12), dp(10), dp(12), dp(10))
+        }
+        val header = LinearLayout(requireContext()).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        header.addView(
+            TextView(requireContext()).apply {
+                text = "MOCHILA  ·  PRÉVIA"
+                textSize = 14f
+                setTextColor(android.graphics.Color.rgb(36, 39, 31))
+                setTypeface(typeface, android.graphics.Typeface.BOLD)
+            },
+            LinearLayout.LayoutParams(0, dp(32), 1f)
+        )
+        header.addView(
+            TextView(requireContext()).apply {
+                text = "16 espaços"
+                textSize = 11f
+                setTextColor(android.graphics.Color.rgb(85, 123, 115))
+                gravity = Gravity.CENTER
+            }
+        )
+        panelContent.addView(header)
+
+        val demoItems = listOf(
+            "🍃", "🪵", "🐚", "🌷", "🍎", "🎁", "🐟", "🪲",
+            "🪨", "🌱", "🍐", "🧺", "🪵", "🌼", "🐚", "⭐"
+        )
+        repeat(2) { rowIndex ->
+            val row = LinearLayout(requireContext()).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER
+            }
+            repeat(8) { columnIndex ->
+                val item = demoItems[rowIndex * 8 + columnIndex]
+                val slot = TextView(requireContext()).apply {
+                    text = item
+                    textSize = 19f
+                    gravity = Gravity.CENTER
+                    contentDescription = "Espaço demonstrativo ${rowIndex * 8 + columnIndex + 1}"
+                    background = android.graphics.drawable.GradientDrawable().apply {
+                        setColor(android.graphics.Color.rgb(241, 226, 200))
+                        cornerRadius = dp(8).toFloat()
+                        setStroke(dp(1), android.graphics.Color.rgb(208, 194, 165))
+                    }
+                }
+                val slotParams = LinearLayout.LayoutParams(0, dp(38), 1f)
+                slotParams.setMargins(dp(2), dp(3), dp(2), dp(3))
+                row.addView(slot, slotParams)
+            }
+            panelContent.addView(
+                row,
+                LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT
+                )
+            )
         }
         panelContent.addView(
             TextView(requireContext()).apply {
-                text = "New Leaf Mobile"
-                textSize = 18f
-                setTypeface(typeface, android.graphics.Typeface.BOLD)
+                text = "Itens ilustrativos — ainda não conectados à mochila do jogo."
+                textSize = 10f
+                setTextColor(android.graphics.Color.rgb(100, 94, 78))
+                setPadding(dp(2), dp(4), dp(2), dp(2))
             }
         )
-        panelContent.addView(
-            TextView(requireContext()).apply {
-                text = "Interface de inventário — prova visual"
-                textSize = 14f
-                setPadding(0, dp(8), 0, dp(4))
+        val shortcuts = LinearLayout(requireContext()).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER
+        }
+        listOf("MAPA", "FERRAMENTAS", "MENU").forEach { label ->
+            val shortcut = TextView(requireContext()).apply {
+                text = label
+                textSize = 9f
+                gravity = Gravity.CENTER
+                setTextColor(android.graphics.Color.rgb(36, 39, 31))
+                setPadding(dp(8), dp(7), dp(8), dp(7))
+                background = android.graphics.drawable.GradientDrawable().apply {
+                    setColor(android.graphics.Color.rgb(208, 232, 201))
+                    cornerRadius = dp(9).toFloat()
+                }
             }
-        )
-        panelContent.addView(
-            TextView(requireContext()).apply {
-                text = "Esta janela já fica sobre o jogo, mas ainda não lê os itens nem o estado real da mochila."
-                textSize = 12f
-            }
-        )
+            val shortcutParams = LinearLayout.LayoutParams(
+                0,
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                1f
+            )
+            shortcutParams.setMargins(dp(3), dp(5), dp(3), 0)
+            shortcuts.addView(shortcut, shortcutParams)
+        }
+        panelContent.addView(shortcuts)
 
         val panel = com.google.android.material.card.MaterialCardView(requireContext()).apply {
             radius = dp(16).toFloat()
+            cardElevation = dp(8).toFloat()
+            setCardBackgroundColor(android.graphics.Color.rgb(247, 242, 229))
             visibility = View.GONE
             addView(
                 panelContent,
@@ -559,19 +657,22 @@ class EmulationFragment :
                 )
             )
         }
-        val panelParams = CoordinatorLayout.LayoutParams(dp(280), ViewGroup.LayoutParams.WRAP_CONTENT)
-        panelParams.gravity = Gravity.BOTTOM or Gravity.END
-        panelParams.setMargins(dp(16), dp(16), dp(16), dp(76))
+        val panelParams = CoordinatorLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT,
+            ViewGroup.LayoutParams.WRAP_CONTENT
+        )
+        panelParams.gravity = Gravity.BOTTOM
+        panelParams.setMargins(dp(10), dp(10), dp(10), dp(76))
         binding.coordinatorLayout.addView(panel, panelParams)
 
         val toggle = com.google.android.material.button.MaterialButton(requireContext()).apply {
-            text = "Inventário (teste)"
-            contentDescription = "Abrir interface de teste do New Leaf"
+            text = "Mochila"
+            contentDescription = "Abrir prévia visual da mochila"
             tag = "new_leaf_overlay_toggle"
             setOnClickListener {
                 val opening = panel.visibility != View.VISIBLE
                 panel.visibility = if (opening) View.VISIBLE else View.GONE
-                text = if (opening) "Fechar teste" else "Inventário (teste)"
+                text = if (opening) "Fechar" else "Mochila"
             }
         }
         val toggleParams = CoordinatorLayout.LayoutParams(
@@ -579,7 +680,7 @@ class EmulationFragment :
             ViewGroup.LayoutParams.WRAP_CONTENT
         )
         toggleParams.gravity = Gravity.BOTTOM or Gravity.END
-        toggleParams.setMargins(dp(16), dp(16), dp(16), dp(16))
+        toggleParams.setMargins(dp(12), dp(12), dp(12), dp(12))
         binding.coordinatorLayout.addView(toggle, toggleParams)
     }
 
