@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
-    <string name="app_disclaimer">Este software irá executar jogos feitos para o console portátil Nintendo 3DS. Nenhum título de jogo está incluído.\n\nAntes de começar a emular, selecione uma pasta para armazenar os dados do usuário do Azahar.\n\nO que é isto:\n<a href='https://github.com/azahar-emu/azahar/wiki/Android-User-Data-and-Storage'>Wiki - Dados e armazenamento do usuário do Citra para Android</a></string>
-    <string name="app_notification_channel_description">Notificações do emulador Azahar 3DS</string>
-    <string name="app_notification_running">Azahar em Execução</string>
-    <string name="app_game_install_description">Em seguida, você precisará selecionar uma pasta de Aplicativos. O Azahar exibirá todas as ROMs de 3DS dentro da pasta selecionada no aplicativo.\n\nROMs, atualizações e DLC no formato CIA precisarão ser instaladas separadamente clicando no ícone da pasta e selecionando Instalar CIA.</string>
+    <string name="app_disclaimer">Este software irá executar jogos feitos para o console portátil Nintendo 3DS. Nenhum título de jogo está incluído.\n\nAntes de começar a emular, selecione uma pasta para armazenar os dados do usuário do New Leaf Mobile.\n\nO que é isto:\n<a href='https://github.com/azahar-emu/azahar/wiki/Android-User-Data-and-Storage'>Wiki - Dados e armazenamento do usuário do Citra para Android</a></string>
+    <string name="app_notification_channel_description">Notificações do New Leaf Mobile</string>
+    <string name="app_notification_running">New Leaf Mobile em execução</string>
+    <string name="app_game_install_description">Em seguida, você precisará selecionar uma pasta de Aplicativos. O New Leaf Mobile exibirá todas as ROMs de 3DS dentro da pasta selecionada no aplicativo.\n\nROMs, atualizações e DLC no formato CIA precisarão ser instaladas separadamente clicando no ícone da pasta e selecionando Instalar CIA.</string>
 
     <!-- Home Strings -->
     <string name="grid_menu_core_settings">Configurações</string>
@@ -15,7 +15,7 @@
     <string name="install_game_content">Instalar arquivo CIA</string>
     <string name="install_game_content_description">Instalar aplicativos, atualizações ou DLC</string>
     <string name="share_log">Compartilhar Log</string>
-    <string name="share_log_description">Compartilhe o arquivo de log do Azahar para depurar problemas</string>
+    <string name="share_log_description">Compartilhe o arquivo de log do New Leaf Mobile para depurar problemas</string>
     <string name="gpu_driver_manager">Gerenciador de Driver da GPU</string>
     <string name="install_gpu_driver">Instalar driver da GPU</string>
     <string name="install_gpu_driver_description">Instale drivers alternativos para poder obter desempenho ou precisão</string>
@@ -55,13 +55,13 @@
     <!-- About screen strings -->
     <string name="copied_to_clipboard">Copiado para a área de transferência</string>
     <string name="contributors">Contribuidores</string>
-    <string name="contributors_description">Contribuidores que tornaram o Azahar possível</string>
+    <string name="contributors_description">Contribuidores que tornaram o New Leaf Mobile possível</string>
     <string name="licenses_description">Projetos usados pelo Azahar para Android</string>
     <string name="build">Compilação</string>
     <string name="licenses">Licenças</string>
     <!-- Setup strings -->
     <string name="welcome">Bem-vindo</string>
-    <string name="welcome_description">Aprenda a como configurar o &lt;b>Azahar&lt;/b> e pule para a emulação.</string>
+    <string name="welcome_description">Aprenda a como configurar o &lt;b>New Leaf Mobile&lt;/b> e pule para a emulação.</string>
     <string name="get_started">Comece agora</string>
     <string name="step_complete">Concluído!</string>
     <string name="games">Aplicativos</string>
