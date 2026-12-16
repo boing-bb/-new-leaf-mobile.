@@ -255,3 +255,11 @@ This is a static source check only. No Gradle/CMake build, emulator run, device 
 - Corrected the native sampler gate to `0004000000086300`. The overlay's UI gate remains on the standalone re-release ID, but no guest-memory sampling is enabled for it until its mapping is verified.
 - The decomp source explicitly declares `g_pSvCurrentPlayer` at `0x00AB014C`, and `SvGetCurrentPlayer()` returns it. `SvSaveIo::s_State` is at `0x00952490`, and `isSaving` is its second byte, consistent with `0x00952494`. These source declarations support the candidate addresses for the decomp target only; they do not validate them against the standalone re-release binary or an actual running dump.
 - This is a source-level safety correction only. No APK build, emulator run, or device test was performed.
+
+
+### Honest empty-state behavior (2026-12-16)
+
+- Removed illustrative emoji/demo items from the New Leaf inventory slots. Until a validated live snapshot exists, all 16 slots display a neutral dash instead of sample objects.
+- The standalone Welcome amiibo overlay now states that real inventory reading is disabled because its executable mapping has not been validated. This prevents the UI from implying that the placeholder is a real player inventory.
+- The current sampler gate remains on `0x0004000000086300`; the standalone overlay gate remains on `0x0004000000198E00`. They intentionally do not connect yet.
+- This change affects presentation and truthfulness only; no memory access, game writes, compilation, or runtime testing was added.
