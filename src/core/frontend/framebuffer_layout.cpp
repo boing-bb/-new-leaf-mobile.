@@ -611,9 +611,9 @@ FramebufferLayout FrameLayoutFromResolutionScale(u32 res_scale, bool is_secondar
             if (Settings::values.upright_screen.GetValue()) {
                 std::swap(width, height);
             }
-            layout = AnimalCrossingOverlayFrameLayout(
-                width, height, Settings::values.swap_screen.GetValue(),
-                Settings::values.upright_screen.GetValue());
+            layout = AnimalCrossingOverlayFrameLayout(width, height,
+                                                      Settings::values.swap_screen.GetValue(),
+                                                      Settings::values.upright_screen.GetValue());
             break;
 #endif
         case Settings::LayoutOption::HybridScreen:
