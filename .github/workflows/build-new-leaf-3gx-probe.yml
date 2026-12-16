@@ -25,7 +25,9 @@ jobs:
           set -eux
           apt-get update
           apt-get install -y --no-install-recommends cmake g++ make git ca-certificates
-          dkp-pacman -S --noconfirm 3ds-dev
+          dkp-pacman -Syu --noconfirm 3ds-dev
+          test -f "$DEVKITPRO/libctru/include/3ds.h"
+          test -x "$DEVKITARM/bin/arm-none-eabi-gcc"
 
       - name: Build current 3gxtool (3GX v2)
         run: |
