@@ -84,23 +84,46 @@ class ScreenAdjustmentUtil(private val context: Context, private val windowManag
             return
         }
 
-        val currentLayout = CitraSettings.activeSettings.get(IntSetting.SCREEN_LAYOUT)
-        val nextLayout = if (currentLayout == ScreenLayout.ANIMAL_CROSSING_OVERLAY.int) {
-            ScreenLayout.SINGLE_SCREEN.int
+        if (NativeLibrary.isPortraitMode()) {
+            val currentLayout =
+                CitraSettings.activeSettings.get(IntSetting.PORTRAIT_SCREEN_LAYOUT)
+            val nextLayout =
+                if (currentLayout == PortraitScreenLayout.ANIMAL_CROSSING_OVERLAY.int) {
+                    PortraitScreenLayout.TOP_FULL_WIDTH.int
+                } else {
+                    PortraitScreenLayout.ANIMAL_CROSSING_OVERLAY.int
+                }
+            changePortraitOrientation(nextLayout)
         } else {
-            ScreenLayout.ANIMAL_CROSSING_OVERLAY.int
+            val currentLayout = CitraSettings.activeSettings.get(IntSetting.SCREEN_LAYOUT)
+            val nextLayout = if (currentLayout == ScreenLayout.ANIMAL_CROSSING_OVERLAY.int) {
+                ScreenLayout.SINGLE_SCREEN.int
+            } else {
+                ScreenLayout.ANIMAL_CROSSING_OVERLAY.int
+            }
+            changeScreenOrientation(nextLayout)
         }
-        changeScreenOrientation(nextLayout)
     }
 
     // Start New Leaf with only the main display; the lower display is composited over it on demand.
     fun prepareAnimalCrossingOverlayLayout(titleId: Long) {
         if (isAnimalCrossingNewLeaf(titleId)) {
-            CitraSettings.activeSettings.setByCurrentState(
-                IntSetting.SCREEN_LAYOUT,
-                ScreenLayout.SINGLE_SCREEN.int
-            )
-            SettingsFile.saveSetting(IntSetting.SCREEN_LAYOUT, CitraSettings.activeSettings)
+            if (NativeLibrary.isPortraitMode()) {
+                CitraSettings.activeSettings.setByCurrentState(
+                    IntSetting.PORTRAIT_SCREEN_LAYOUT,
+                    PortraitScreenLayout.TOP_FULL_WIDTH.int
+                )
+                SettingsFile.saveSetting(
+                    IntSetting.PORTRAIT_SCREEN_LAYOUT,
+                    CitraSettings.activeSettings
+                )
+            } else {
+                CitraSettings.activeSettings.setByCurrentState(
+                    IntSetting.SCREEN_LAYOUT,
+                    ScreenLayout.SINGLE_SCREEN.int
+                )
+                SettingsFile.saveSetting(IntSetting.SCREEN_LAYOUT, CitraSettings.activeSettings)
+            }
         }
     }
 
