@@ -14,20 +14,28 @@ on:
 
 jobs:
   build-probe:
+    # This official image already contains devkitARM, libctru and the 3DS rules.
+    # Do not run dkp-pacman here: package-mirror 403s were blocking every build.
     runs-on: ubuntu-latest
-    container: devkitpro/devkitarm:latest
+    container: devkitpro/devkitarm:20260610
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Install build dependencies
+      - name: Verify preinstalled 3DS toolchain
+        run: |
+          set -eux
+          test -x "$DEVKITARM/bin/arm-none-eabi-gcc"
+          test -f "$DEVKITARM/3ds_rules"
+          test -f "$DEVKITPRO/libctru/include/3ds.h"
+          test -f "$DEVKITPRO/libctru/lib/libctru.a"
+          "$DEVKITARM/bin/arm-none-eabi-gcc" --version | head -n 1
+
+      - name: Install host build dependencies
         run: |
           set -eux
           apt-get update
-          apt-get install -y --no-install-recommends cmake g++ make git ca-certificates
-          dkp-pacman -Syu --noconfirm 3ds-dev
-          test -f "$DEVKITPRO/libctru/include/3ds.h"
-          test -x "$DEVKITARM/bin/arm-none-eabi-gcc"
+          apt-get install -y --no-install-recommends cmake g++ make git ca-certificates file
 
       - name: Build current 3gxtool (3GX v2)
         run: |
@@ -38,7 +46,7 @@ jobs:
           cmake --build /tmp/3gxtool/build --config Release -j"$(nproc)"
           TOOL="$(find /tmp/3gxtool/build -name 3gxtool -type f -perm -u+x | head -n1)"
           test -n "$TOOL"
-          install -m755 "$TOOL" /opt/devkitpro/tools/bin/3gxtool
+          install -m755 "$TOOL" "$DEVKITPRO/tools/bin/3gxtool"
           3gxtool | head -n 3
 
       - name: Build title-specific probe
@@ -50,7 +58,7 @@ jobs:
           test -s Probe/NewLeafProbe.3gx
           head -c 8 Probe/NewLeafProbe.3gx | grep -q '3GX\$0002'
           grep -q '0x00198E00' Probe/NewLeafProbe.plgInfo
-          file Probe/NewLeafProbe.3gx || true
+          file Probe/NewLeafProbe.3gx
 
       - name: Upload probe artifact
         uses: actions/upload-artifact@v4
