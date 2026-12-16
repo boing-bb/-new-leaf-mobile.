@@ -1188,13 +1188,13 @@ class InputOverlay(context: Context?, attrs: AttributeSet?) :
 
                 else -> 0.11f
             }
-            scale *= (preferences.getInt("controlScale", 50) + 50).toFloat()
+            scale *= (preferences.getInt("controlScale", 55) + 50).toFloat()
             scale /= 100f
 
-            scale *= (preferences.getInt("controlScale-$buttonId", 50) + 50).toFloat()
+            scale *= (preferences.getInt("controlScale-$buttonId", 55) + 50).toFloat()
             scale /= 100f
 
-            val opacity: Int = preferences.getInt("controlOpacity", 50) * 255 / 100
+            val opacity: Int = preferences.getInt("controlOpacity", 42) * 255 / 100
 
             // Initialize the InputOverlayDrawableButton.
             val defaultStateBitmap = getBitmap(context, defaultResId, scale)
@@ -1328,7 +1328,7 @@ class InputOverlay(context: Context?, attrs: AttributeSet?) :
             scale *= (preferences.getInt("controlScale", 50) + 50).toFloat()
             scale /= 100f
 
-            scale *= (preferences.getInt("controlScale-$joystick", 50) + 50).toFloat()
+            scale *= (preferences.getInt("controlScale-$joystick", 55) + 50).toFloat()
             scale /= 100f
 
             val opacity: Int = preferences.getInt("controlOpacity", 50) * 255 / 100
