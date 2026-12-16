@@ -221,3 +221,7 @@ The New Leaf-only overlay now polls the JNI snapshot on the Android UI thread (2
 ### Save-I/O guard added
 
 A further source check located `SvSaveIo::State` at `0x00952490`; its `isSaving` byte is at offset `0x04` (`0x00952494`). The sampler now validates and reads this byte first and skips the inventory snapshot whenever any save operation is active. This is deliberately more conservative than checking only the main garden-data write. The source definitions are in the USA 1.5 decompilation's `include/Sv/dSvSaveIo.h` and `src/Sv/dSvSaveIo.cpp`. Runtime behavior remains uncompiled and untested.
+
+### Executable identity caveat
+
+The decompilation stores its symbols under `config/0004000000086300`, while the Android overlay is currently gated to the standalone USA Welcome amiibo title ID `0x0004000000198E00`. The decompilation README describes its target as Welcome amiibo USA 1.5, but these are distinct program IDs. Until the standalone title's loaded code/data mapping is compared with the exact decompilation target, the static addresses remain diagnostic candidates only. A mapped address and a plausible pointer are not sufficient proof of binary identity.
