@@ -155,7 +155,7 @@ void ClearNewLeafInventorySnapshot() {
     new_leaf_inventory_snapshot = {};
 }
 
-bool IsNewLeafMemoryRangeValid(const Memory::MemorySystem& memory,
+bool IsNewLeafMemoryRangeValid(Memory::MemorySystem& memory,
                                const Kernel::Process& process, u32 address,
                                std::size_t size) {
     if (size == 0 || size - 1 > std::numeric_limits<u32>::max() - address) {
