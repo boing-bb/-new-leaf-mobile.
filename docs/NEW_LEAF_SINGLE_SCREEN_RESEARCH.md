@@ -37,3 +37,10 @@ The latest Android vanilla Actions job failed before compiling project C++/Kotli
 - Miku New Leaf 3GX plugin (MIT): https://github.com/TaiyakiSontyo/Miku-ACNL3gx
 - New Leaf Welcome Amiibo decompilation research: https://github.com/andrigamerita/ACNLWA-Decomp
 - Azahar 3GX plugin support: https://github.com/azahar-emu/azahar/releases
+
+## Additional compatibility and Android findings
+
+- The Android Settings screen already exposes both `Plugin Loader` and `Allow Plugin Loader` under System settings. `Plugin Loader` defaults to **off**; `Allow Plugin Loader` defaults to **on**. The first test must explicitly enable Plugin Loader in the emulator settings (and restart the game/emulation if required).
+- The PLG_LDR implementation in this fork scans the SDMC path `luma/plugins/<16-digit-title-id>/*.3gx`, then falls back to `luma/plugins/default.3gx`. A title-specific directory is safer than a default plugin because it prevents accidental loading into unrelated games.
+- The public Miku-ACNL3gx README explicitly reports Japanese as fully compatible and English and Chinese as incompatible. Therefore it is **not** a suitable drop-in plugin for the user's English-language game. Its MIT license and build layout are useful references only; its game-specific code must not be assumed to work on English/Welcome amiibo.
+- Next technical task is to select an English Welcome amiibo target revision and build a tiny 3GX probe for that exact title ID. Only after the emulator logs confirm that probe loaded should we attempt any inventory hooks. The probe must not patch gameplay memory or alter game behavior.
