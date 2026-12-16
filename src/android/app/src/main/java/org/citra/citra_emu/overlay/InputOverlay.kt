@@ -57,6 +57,7 @@ class InputOverlay(context: Context?, attrs: AttributeSet?) :
         ScreenAdjustmentUtil(activity, activity.windowManager)
     }
     private var isInEditMode = false
+    private var shouldApplyNewLeafDefaults = false
     private var buttonBeingConfigured: InputOverlayDrawableButton? = null
     private var dpadBeingConfigured: InputOverlayDrawableDpad? = null
     private var joystickBeingConfigured: InputOverlayDrawableJoystick? = null
@@ -67,6 +68,7 @@ class InputOverlay(context: Context?, attrs: AttributeSet?) :
     init {
         if (!preferences.getBoolean("OverlayInit", false)) {
             defaultOverlay()
+            shouldApplyNewLeafDefaults = true
         }
 
         // Reset 3ds touchscreen pointer ID
@@ -654,7 +656,8 @@ class InputOverlay(context: Context?, attrs: AttributeSet?) :
 
     // Set a one-time mobile layout for New Leaf without changing the standard control editor.
     fun configureAnimalCrossingControls() {
-        if (preferences.getBoolean("NewLeafControlsConfigured", false)) return
+        // Never overwrite a control layout that existed before this New Leaf setup.
+        if (!shouldApplyNewLeafDefaults || preferences.getBoolean("NewLeafControlsConfigured", false)) return
         val portrait = resources.configuration.orientation == Configuration.ORIENTATION_PORTRAIT
         val suffix = if (portrait) "-Portrait" else ""
         val maxX = width.toFloat()
