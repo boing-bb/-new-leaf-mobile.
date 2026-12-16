@@ -29,6 +29,7 @@ import android.view.SurfaceHolder
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
+import android.widget.LinearLayout
 import android.widget.PopupMenu
 import android.widget.TextView
 import android.widget.Toast
@@ -502,6 +503,9 @@ class EmulationFragment :
                             binding.drawerLayout.setDrawerLockMode(
                                 EmulationMenuSettings.drawerLockMode
                             )
+                            if (NativeLibrary.getRunningTitleId() == NEW_LEAF_WA_US_TITLE_ID) {
+                                showNewLeafOverlayPrototype()
+                            }
                         }
                     }
                 }
@@ -509,6 +513,74 @@ class EmulationFragment :
         }
 
         setInsets()
+    }
+
+    private fun showNewLeafOverlayPrototype() {
+        if (binding.coordinatorLayout.findViewWithTag<View>("new_leaf_overlay_toggle") != null) {
+            return
+        }
+
+        val density = resources.displayMetrics.density
+        fun dp(value: Int) = (value * density).toInt()
+
+        val panelContent = LinearLayout(requireContext()).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(16), dp(16), dp(16), dp(12))
+        }
+        panelContent.addView(
+            TextView(requireContext()).apply {
+                text = "New Leaf Mobile"
+                textSize = 18f
+                setTypeface(typeface, android.graphics.Typeface.BOLD)
+            }
+        )
+        panelContent.addView(
+            TextView(requireContext()).apply {
+                text = "Interface de inventário — prova visual"
+                textSize = 14f
+                setPadding(0, dp(8), 0, dp(4))
+            }
+        )
+        panelContent.addView(
+            TextView(requireContext()).apply {
+                text = "Esta janela já fica sobre o jogo, mas ainda não lê os itens nem o estado real da mochila."
+                textSize = 12f
+            }
+        )
+
+        val panel = com.google.android.material.card.MaterialCardView(requireContext()).apply {
+            radius = dp(16).toFloat()
+            visibility = View.GONE
+            addView(
+                panelContent,
+                ViewGroup.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT
+                )
+            )
+        }
+        val panelParams = CoordinatorLayout.LayoutParams(dp(280), ViewGroup.LayoutParams.WRAP_CONTENT)
+        panelParams.gravity = Gravity.BOTTOM or Gravity.END
+        panelParams.setMargins(dp(16), dp(16), dp(16), dp(76))
+        binding.coordinatorLayout.addView(panel, panelParams)
+
+        val toggle = com.google.android.material.button.MaterialButton(requireContext()).apply {
+            text = "Inventário (teste)"
+            contentDescription = "Abrir interface de teste do New Leaf"
+            tag = "new_leaf_overlay_toggle"
+            setOnClickListener {
+                val opening = panel.visibility != View.VISIBLE
+                panel.visibility = if (opening) View.VISIBLE else View.GONE
+                text = if (opening) "Fechar teste" else "Inventário (teste)"
+            }
+        }
+        val toggleParams = CoordinatorLayout.LayoutParams(
+            ViewGroup.LayoutParams.WRAP_CONTENT,
+            ViewGroup.LayoutParams.WRAP_CONTENT
+        )
+        toggleParams.gravity = Gravity.BOTTOM or Gravity.END
+        toggleParams.setMargins(dp(16), dp(16), dp(16), dp(16))
+        binding.coordinatorLayout.addView(toggle, toggleParams)
     }
 
     fun isDrawerOpen(): Boolean = binding.drawerLayout.isOpen
@@ -1813,6 +1885,7 @@ class EmulationFragment :
     }
 
     companion object {
+        private const val NEW_LEAF_WA_US_TITLE_ID = 0x0004000000198E00L
         private val perfStatsUpdateHandler = Handler(Looper.myLooper()!!)
     }
 }
