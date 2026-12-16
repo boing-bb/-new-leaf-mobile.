@@ -129,3 +129,52 @@ The source was re-checked before implementing any native bridge. The following d
 No native callback or memory read is added in this change. The source confirms a possible synchronized execution point, but it does not identify a valid Welcome amiibo inventory address or data layout. Implementing a sampler before those are independently verified would only create a safe way to read the wrong bytes.
 
 The next implementation gate is therefore evidence for the exact USA Welcome amiibo revision and a clean-room, independently verified inventory structure. Until then, the Android overlay remains explicitly illustrative, and all original game input remains untouched.
+
+## External source verification: Welcome amiibo USA 1.5 inventory layout (2026-12-16)
+
+A public CC0-1.0 clean-room decompilation project was inspected: `RedShyGuy/acnl-decomp`, explicitly targeting Animal Crossing: New Leaf — Welcome amiibo, USA version 1.5. Its README says the project reconstructs structures and functions against a user-supplied original binary; it does not distribute Nintendo game files. The repository's own files are CC0-1.0.
+
+### Confirmed player inventory data model
+
+The project's `include/Sv/dSvPlayerInventory.h` declares `SvPlayerInventory` with a compile-time size assertion of `0x50` bytes:
+
+- 16 pocket entries, each `SvFgName` (4 bytes), at inventory-relative offset `0x00`; total `0x40` bytes.
+- 16 appearance bytes at inventory-relative offset `0x40`.
+- `SvFgName` itself is asserted to be 4 bytes.
+- The documented appearance values are default, present, mail, and wrapped present.
+- The source implementation of `GetItem` returns the empty item for an invalid index or an item that cannot be in the inventory; it does not blindly expose every raw slot value.
+
+The project's `include/Sv/dSvPlayer.h` places the inventory member at player-relative offset `0x6BD0`. The player structure is asserted to be `0xA480` bytes. The same player structure also contains a separate island inventory at `0x6FB0`, so the mobile overlay must not confuse the main 16 pocket slots with the island's separate 16 slots.
+
+### Confirmed item-selection menu signals
+
+The project's `include/Bs/dBsMenuItemSelect.h` describes the game's pocket-item selection menu:
+
+- Static `s_IsOpen` is declared at game address `0x00950BAC`.
+- The selected pocket slot is stored in `m_Selected` at object-relative offset `0x4C`.
+- The class has a 16-slot constant.
+- Its comments distinguish item-selection menus used for different requests (give, sell, wrap, and other contexts); therefore detecting this menu alone is not enough to decide whether the mobile overlay should replace the original UI.
+- `BsMenuMgr` separately tracks the selected slot and masks for disabled/marked pocket slots.
+
+### Critical region and runtime caveats
+
+These findings are useful structural evidence, but they are not yet a safe runtime address recipe for Azahar:
+
+1. The decompilation target is USA 1.5, which matches the intended title family, but the project's own README requires comparison against the user's exact original binary for strong validation. We have not performed that binary comparison in this session.
+2. The player-relative offset `0x6BD0` is not an absolute emulated RAM address. We have not identified or validated the live `SvPlayer` instance pointer in the USA 1.5 process.
+3. The static menu address `0x00950BAC` is an address reported by that project's binary analysis. It must not be treated as a universal runtime address without verifying the executable mapping and revision in Azahar.
+4. Save-file offsets are not interchangeable with live process addresses.
+5. No memory reads, writes, JNI bridge, or overlay connection were added based on these offsets.
+
+### Safe next implementation gate
+
+Before enabling live data, independently verify the exact USA 1.5 executable mapping and the live player pointer, then add a read-only test that checks the 16 entries against known in-game observations. Keep item appearance metadata and item IDs in the snapshot. Treat menu context separately from inventory contents. Do not write to guest memory or intercept the game's item-selection controls as part of this first test.
+
+### Sources reviewed
+
+- `https://github.com/RedShyGuy/acnl-decomp` — README and CC0-1.0 license.
+- `include/Sv/dSvPlayerInventory.h` and `src/Sv/dSvPlayerInventory.cpp` — inventory layout and item validation.
+- `include/Sv/dSvPlayer.h` — player-relative inventory offset and separate island inventory.
+- `include/Bs/dBsMenuItemSelect.h` and `src/Bs/dBsMenuItemSelect.cpp` — menu-open state and selected-slot context.
+- `include/Bs/dBsMenuMgr.h` — selected slot and pocket masks.
+
