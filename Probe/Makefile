@@ -3,6 +3,9 @@
 ifeq ($(strip $(DEVKITARM)),)
 $(error "Please set DEVKITARM in your environment")
 endif
+ifeq ($(strip $(DEVKITPRO)),)
+$(error "Please set DEVKITPRO in your environment")
+endif
 
 TOPDIR := $(CURDIR)
 include $(DEVKITARM)/3ds_rules
@@ -11,7 +14,7 @@ TARGET := NewLeafProbe
 PLGINFO := NewLeafProbe.plgInfo
 BUILD := build
 INCLUDES := Includes
-LIBDIRS := $(CTRULIB)
+LIBDIRS := $(DEVKITPRO)/libctru
 SOURCES := Sources
 ARCH := -march=armv6k -mlittle-endian -mtune=mpcore -mfloat-abi=hard
 CFLAGS := -Os -mword-relocations -Wall -Wextra -Wno-main -fomit-frame-pointer -ffunction-sections -fno-strict-aliasing $(ARCH) -D__3DS__
