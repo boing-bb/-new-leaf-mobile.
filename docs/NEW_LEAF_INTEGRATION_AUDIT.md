@@ -102,3 +102,14 @@ A second source inspection found a better synchronization primitive than a JNI c
 ### Important remaining blocker
 
 This establishes a candidate safe execution point and process-selection strategy, not the New Leaf data layout. No inventory address, open-state flag, slot structure, or supported revision mapping has been verified. The bridge must remain dormant until those facts are sourced and cross-checked. A callback every frame should also be profiled; sampling can be throttled after correctness is established.
+
+
+## External research note: inventory concepts (2026-12-16)
+
+A read-only review of the public Vapecord ACNL plugin surfaced useful *conceptual* signals for what a future bridge must distinguish:
+
+- The plugin models a 16-slot player inventory and exposes separate concepts for current menu, inventory-open state, selected slot, and hovered slot.
+- Its menu enumeration includes many NPC item-selection contexts, which confirms that a single boolean "inventory open" is not enough to safely replace every item-selection screen.
+- The repository declares the PolyForm Noncommercial 1.0.0 license. Its implementation, offsets, structures, and code must not be copied into this distributable app without appropriate permission or a separate licensing basis.
+
+These are research leads only, not validated New Leaf Mobile data. No offsets or code from that plugin were added to this repository. Our implementation must independently verify the Welcome amiibo revision and derive a clean-room data model before enabling real inventory display.
