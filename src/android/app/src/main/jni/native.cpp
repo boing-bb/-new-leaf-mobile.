@@ -137,7 +137,7 @@ std::jthread present_thread;
 std::unique_ptr<AndroidMultiplayer> multiplayer{nullptr};
 std::shared_ptr<Network::AnnounceMultiplayerSession> announce_multiplayer_session;
 
-constexpr u64 NEW_LEAF_WA_US_TITLE_ID = 0x0004000000198E00ULL;
+constexpr u64 NEW_LEAF_DECOMP_TARGET_TITLE_ID = 0x0004000000086300ULL;
 constexpr u32 NEW_LEAF_CURRENT_PLAYER_POINTER = 0x00AB014C;
 constexpr u32 NEW_LEAF_SAVE_IO_IS_SAVING = 0x00952494;
 constexpr u32 NEW_LEAF_PLAYER_INVENTORY_OFFSET = 0x6BD0;
@@ -183,7 +183,7 @@ void SampleNewLeafInventory(Core::System& system) {
 
     for (const auto& process : system.Kernel().GetProcessList()) {
         if (!process || !process->codeset ||
-            process->codeset->program_id != NEW_LEAF_WA_US_TITLE_ID) {
+            process->codeset->program_id != NEW_LEAF_DECOMP_TARGET_TITLE_ID) {
             continue;
         }
 
@@ -524,7 +524,7 @@ static Core::System::ResultStatus RunCitra(const std::string& filepath) {
     u32 new_leaf_sampler_id{};
     bool new_leaf_sampler_registered = false;
     ClearNewLeafInventorySnapshot();
-    if (program_id == NEW_LEAF_WA_US_TITLE_ID) {
+    if (program_id == NEW_LEAF_DECOMP_TARGET_TITLE_ID) {
         new_leaf_sampler_id = system.RegisterWork(Core::WorkPoint::FrameEnd,
             [&system, frame_count = 0U]() mutable {
                 if ((++frame_count & 3U) == 0U) {
