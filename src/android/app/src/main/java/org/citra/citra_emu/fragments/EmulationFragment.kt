@@ -583,7 +583,6 @@ class EmulationFragment :
             setTextColor(android.graphics.Color.rgb(100, 94, 78))
             setPadding(dp(2), dp(2), dp(2), dp(4))
         }
-        panelContent.addView(inventoryStatus)
         val inventorySlotViews = mutableListOf<TextView>()
 
         val demoItems = listOf(
