@@ -64,7 +64,10 @@ enum class PortraitLayoutOption : u32 {
     // formerly mobile portrait
     PortraitTopFullWidth,
     PortraitCustomLayout,
-    PortraitOriginal
+    PortraitOriginal,
+#ifdef ANDROID
+    AnimalCrossingOverlay,
+#endif
 };
 
 enum class SecondaryDisplayLayout : u32 {
