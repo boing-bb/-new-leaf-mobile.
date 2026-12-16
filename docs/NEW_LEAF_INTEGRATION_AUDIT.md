@@ -1,7 +1,7 @@
 # New Leaf Integration Audit
 
 Date: 2026-12-16
-Branch: `new-leaf-android-app`
+Branch: `feature/new-leaf-mobile-identity-controls`
 
 ## Purpose
 
@@ -265,3 +265,34 @@ This is a static source check only. No Gradle/CMake build, emulator run, device 
 - This change affects presentation and truthfulness only; no memory access, game writes, compilation, or runtime testing was added.
 
 - The Android overlay now checks the running title ID before calling the JNI snapshot getter. Because the overlay is currently enabled only for the standalone title (`0x0004000000198E00`) and the sampler is gated to the decomp target (`0x0004000000086300`), the updater exits immediately with a safety explanation instead of polling every 250 ms for a snapshot that cannot be produced.
+
+
+## Follow-up: expose the overlay on the matching updated USA title (2026-12-16)
+
+The Android overlay was previously launched only for the standalone Welcome amiibo title ID
+`0x0004000000198E00`, while the native read-only sampler is deliberately restricted to the
+updated original USA title ID `0x0004000000086300` because that is the executable targeted by
+the inspected clean-room decompilation.
+
+This left the supported sampler unreachable from the overlay. The launch gate now exposes the
+same New Leaf Mobile overlay for either title ID:
+
+- Standalone Welcome amiibo (`0x0004000000198E00`): overlay UI is available, but inventory
+  reads remain blocked because its executable mapping has not been validated.
+- Original USA release updated to Welcome amiibo 1.5 (`0x0004000000086300`): overlay UI and
+  the existing experimental read-only sampler can now run together.
+
+The inventory status text no longer incorrectly describes the matching updated original as
+the unsupported standalone edition. The sampler remains read-only and title-gated; this change
+does not validate the candidate addresses or item-ID ranges.
+
+### Static source checks after the change
+
+- The overlay launch condition includes both title IDs.
+- The native sampler remains registered only for the decompilation target title ID.
+- The standalone title still exits the UI updater before calling the native snapshot getter.
+- The item-name parser remains present and mock/demo inventory data remains absent.
+- The Android JNI CMake target includes `native.cpp`.
+
+These are source-level checks only. No Kotlin/C++ compilation, Android APK build, emulator
+launch, or device test was performed.
