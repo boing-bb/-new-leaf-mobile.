@@ -504,7 +504,10 @@ class EmulationFragment :
                             binding.drawerLayout.setDrawerLockMode(
                                 EmulationMenuSettings.drawerLockMode
                             )
-                            if (NativeLibrary.getRunningTitleId() == NEW_LEAF_WA_US_TITLE_ID) {
+                            val runningTitleId = NativeLibrary.getRunningTitleId()
+                            if (runningTitleId == NEW_LEAF_WA_US_TITLE_ID ||
+                                runningTitleId == NEW_LEAF_DECOMP_TARGET_TITLE_ID
+                            ) {
                                 showNewLeafOverlayPrototype()
                             }
                         }
@@ -578,7 +581,7 @@ class EmulationFragment :
         panelContent.addView(header)
 
         val inventoryStatus = TextView(requireContext()).apply {
-            text = "Leitura real ainda não habilitada para esta edição."
+            text = "Aguardando leitura do inventário do jogo..."
             textSize = 10f
             setTextColor(android.graphics.Color.rgb(100, 94, 78))
             setPadding(dp(2), dp(2), dp(2), dp(4))
@@ -807,7 +810,7 @@ class EmulationFragment :
                         slot.contentDescription = "Espaço ${index + 1}; inventário real ainda não conectado"
                     }
                     inventoryStatus.text =
-                        "Leitura desativada: a edição independente ainda não foi validada."
+                        "Aguardando dados válidos do inventário nesta versão do jogo."
                 }
                 perfStatsUpdateHandler.postDelayed(this, 250)
             }
