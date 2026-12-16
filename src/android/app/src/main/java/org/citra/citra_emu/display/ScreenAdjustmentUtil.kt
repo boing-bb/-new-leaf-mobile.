@@ -80,7 +80,7 @@ class ScreenAdjustmentUtil(private val context: Context, private val windowManag
 
     // AI-assisted, title-specific behavior: hide the lower screen while New Leaf pockets are open.
     fun toggleAnimalCrossingInventoryLayout() {
-        if (NativeLibrary.getRunningTitleId() != 0x0004000000086300L) {
+        if (!isAnimalCrossingNewLeaf(NativeLibrary.getRunningTitleId())) {
             return
         }
 
@@ -95,7 +95,7 @@ class ScreenAdjustmentUtil(private val context: Context, private val windowManag
 
     // AI-assisted: initialize New Leaf in the integrated two-screen layout before emulation starts.
     fun prepareAnimalCrossingHybridLayout(titleId: Long) {
-        if (titleId == 0x0004000000086300L) {
+        if (isAnimalCrossingNewLeaf(titleId)) {
             CitraSettings.activeSettings.setByCurrentState(
                 IntSetting.SCREEN_LAYOUT,
                 ScreenLayout.HYBRID_SCREEN.int
@@ -146,5 +146,20 @@ class ScreenAdjustmentUtil(private val context: Context, private val windowManag
         SettingsFile.saveSetting(BooleanSetting.UPRIGHT_SCREEN, CitraSettings.activeSettings)
         NativeLibrary.reloadSettings()
         NativeLibrary.updateFramebuffer(NativeLibrary.isPortraitMode())
+    }
+    
+    companion object {
+        // New Leaf and Welcome amiibo title IDs for North America, Europe/Australia, and Japan.
+        private val animalCrossingNewLeafTitleIds = setOf(
+            0x0004000000086300L, // New Leaf - North America
+            0x0004000000086400L, // New Leaf - Europe/Australia
+            0x0004000000086200L, // New Leaf - Japan
+            0x0004000000198E00L, // Welcome amiibo - North America
+            0x0004000000198F00L, // Welcome amiibo - Europe/Australia
+            0x0004000000198D00L  // Welcome amiibo - Japan
+        )
+
+        fun isAnimalCrossingNewLeaf(titleId: Long): Boolean =
+            titleId in animalCrossingNewLeafTitleIds
     }
 }
