@@ -736,10 +736,10 @@ class EmulationFragment :
                         }
                         slot.textSize = 10f
                         slot.contentDescription =
-                            "Item real ${index + 1}, código hexadecimal ${slot.text}, aparência ${appearance}"
+                            "Item lido ${index + 1}, código hexadecimal ${slot.text}, aparência ${appearance}"
                     }
                     inventoryStatus.text =
-                        "Leitura real ativa · códigos hexadecimais · somente leitura."
+                        "Leitura experimental ativa · IDs hexadecimais · somente leitura."
                 } else {
                     inventorySlotViews.forEachIndexed { index, slot ->
                         slot.text = demoItems[index]
