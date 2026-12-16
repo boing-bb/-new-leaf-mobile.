@@ -3,8 +3,12 @@
 // Refer to the LICENSE.txt file included.
 
 #include <algorithm>
+#include <array>
 #include <chrono>
 #include <codecvt>
+#include <cstring>
+#include <limits>
+#include <mutex>
 #include <thread>
 #include <dlfcn.h>
 
@@ -38,6 +42,9 @@
 #include "common/string_util.h"
 #include "common/thread.h"
 #include "core/core.h"
+#include "core/hle/kernel/kernel.h"
+#include "core/hle/kernel/process.h"
+#include "core/memory.h"
 #include "core/frontend/applets/default_applets.h"
 #include "core/frontend/camera/factory.h"
 #include "core/hle/service/am/am.h"
@@ -129,6 +136,84 @@ std::jthread present_thread;
 // Android Multiplayer which can be initialized with parameters
 std::unique_ptr<AndroidMultiplayer> multiplayer{nullptr};
 std::shared_ptr<Network::AnnounceMultiplayerSession> announce_multiplayer_session;
+
+constexpr u64 NEW_LEAF_WA_US_TITLE_ID = 0x0004000000198E00ULL;
+constexpr u32 NEW_LEAF_CURRENT_PLAYER_POINTER = 0x00AB014C;
+constexpr u32 NEW_LEAF_PLAYER_INVENTORY_OFFSET = 0x6BD0;
+constexpr std::size_t NEW_LEAF_INVENTORY_SIZE = 0x50;
+
+struct NewLeafInventorySnapshot {
+    bool available{};
+    std::array<u8, NEW_LEAF_INVENTORY_SIZE> bytes{};
+};
+
+std::mutex new_leaf_inventory_mutex;
+NewLeafInventorySnapshot new_leaf_inventory_snapshot{};
+
+void ClearNewLeafInventorySnapshot() {
+    std::scoped_lock lock(new_leaf_inventory_mutex);
+    new_leaf_inventory_snapshot = {};
+}
+
+bool IsNewLeafMemoryRangeValid(const Memory::MemorySystem& memory,
+                               const Kernel::Process& process, u32 address,
+                               std::size_t size) {
+    if (size == 0 || size - 1 > std::numeric_limits<u32>::max() - address) {
+        return false;
+    }
+
+    const u32 last_address = address + static_cast<u32>(size - 1);
+    constexpr u32 PAGE_MASK = 0xFFF;
+    u32 page_address = address & ~PAGE_MASK;
+    while (page_address <= last_address) {
+        if (!memory.IsValidVirtualAddress(process, std::max(address, page_address))) {
+            return false;
+        }
+        if (page_address > std::numeric_limits<u32>::max() - 0x1000) {
+            break;
+        }
+        page_address += 0x1000;
+    }
+    return memory.IsValidVirtualAddress(process, last_address);
+}
+
+void SampleNewLeafInventory(Core::System& system) {
+    NewLeafInventorySnapshot next{};
+
+    for (const auto& process : system.Kernel().GetProcessList()) {
+        if (!process || !process->codeset ||
+            process->codeset->program_id != NEW_LEAF_WA_US_TITLE_ID) {
+            continue;
+        }
+
+        u32 player_address{};
+        if (!IsNewLeafMemoryRangeValid(system.Memory(), *process,
+                                       NEW_LEAF_CURRENT_PLAYER_POINTER, sizeof(player_address))) {
+            break;
+        }
+        system.Memory().ReadBlock(*process, NEW_LEAF_CURRENT_PLAYER_POINTER,
+                                  &player_address, sizeof(player_address));
+
+        if (player_address == 0 ||
+            player_address > std::numeric_limits<u32>::max() - NEW_LEAF_PLAYER_INVENTORY_OFFSET) {
+            break;
+        }
+
+        const u32 inventory_address = player_address + NEW_LEAF_PLAYER_INVENTORY_OFFSET;
+        if (!IsNewLeafMemoryRangeValid(system.Memory(), *process, inventory_address,
+                                       NEW_LEAF_INVENTORY_SIZE)) {
+            break;
+        }
+
+        system.Memory().ReadBlock(*process, inventory_address, next.bytes.data(),
+                                  next.bytes.size());
+        next.available = true;
+        break;
+    }
+
+    std::scoped_lock lock(new_leaf_inventory_mutex);
+    new_leaf_inventory_snapshot = next;
+}
 
 } // Anonymous namespace
 
@@ -397,6 +482,27 @@ static Core::System::ResultStatus RunCitra(const std::string& filepath) {
     }
 
     system.RegisterCoreLoopThreadId();
+
+    // New Leaf's first bridge is read-only. Sample on the emulation thread so the UI never
+    // accesses guest memory directly. The addresses are specific to Welcome amiibo USA 1.5.
+    u32 new_leaf_sampler_id{};
+    bool new_leaf_sampler_registered = false;
+    ClearNewLeafInventorySnapshot();
+    if (program_id == NEW_LEAF_WA_US_TITLE_ID) {
+        new_leaf_sampler_id = system.RegisterWork(Core::WorkPoint::FrameEnd,
+            [&system, frame_count = 0U]() mutable {
+                if ((++frame_count & 3U) == 0U) {
+                    SampleNewLeafInventory(system);
+                }
+            });
+        new_leaf_sampler_registered = true;
+    }
+    SCOPE_EXIT({
+        if (new_leaf_sampler_registered) {
+            system.UnregisterWork(new_leaf_sampler_id);
+        }
+        ClearNewLeafInventorySnapshot();
+    });
 
     // Start running emulation
     while (!stop_run) {
@@ -875,6 +981,24 @@ void Java_org_citra_citra_1emu_NativeLibrary_stopEmulation([[maybe_unused]] JNIE
 jboolean Java_org_citra_citra_1emu_NativeLibrary_isRunning([[maybe_unused]] JNIEnv* env,
                                                            [[maybe_unused]] jobject obj) {
     return static_cast<jboolean>(!stop_run);
+}
+
+jbyteArray Java_org_citra_citra_1emu_NativeLibrary_getNewLeafInventorySnapshot(
+    JNIEnv* env, [[maybe_unused]] jobject obj) {
+    std::array<jbyte, NEW_LEAF_INVENTORY_SIZE> bytes{};
+    {
+        std::scoped_lock lock(new_leaf_inventory_mutex);
+        if (!new_leaf_inventory_snapshot.available) {
+            return env->NewByteArray(0);
+        }
+        std::memcpy(bytes.data(), new_leaf_inventory_snapshot.bytes.data(), bytes.size());
+    }
+
+    jbyteArray result = env->NewByteArray(static_cast<jsize>(bytes.size()));
+    if (result) {
+        env->SetByteArrayRegion(result, 0, static_cast<jsize>(bytes.size()), bytes.data());
+    }
+    return result;
 }
 
 jlong Java_org_citra_citra_1emu_NativeLibrary_getRunningTitleId([[maybe_unused]] JNIEnv* env,
