@@ -92,6 +92,7 @@ class EmulationFragment :
 
     private lateinit var emulationState: EmulationState
     private var perfStatsUpdater: Runnable? = null
+    private var newLeafInventoryUpdater: Runnable? = null
 
     private val emulationActivity: EmulationActivity
         get() = (requireActivity() as EmulationActivity)
@@ -523,7 +524,7 @@ class EmulationFragment :
         val density = resources.displayMetrics.density
         fun dp(value: Int) = (value * density).toInt()
 
-        // Visual prototype only: it does not read or modify game memory.
+        // The Android view consumes only the read-only snapshot published by the native emulation thread.
         val mapPreview = com.google.android.material.card.MaterialCardView(requireContext()).apply {
             radius = dp(12).toFloat()
             cardElevation = dp(4).toFloat()
@@ -576,6 +577,15 @@ class EmulationFragment :
         )
         panelContent.addView(header)
 
+        val inventoryStatus = TextView(requireContext()).apply {
+            text = "Aguardando leitura válida — os emojis abaixo são ilustrativos."
+            textSize = 10f
+            setTextColor(android.graphics.Color.rgb(100, 94, 78))
+            setPadding(dp(2), dp(2), dp(2), dp(4))
+        }
+        panelContent.addView(inventoryStatus)
+        val inventorySlotViews = mutableListOf<TextView>()
+
         val demoItems = listOf(
             "🍃", "🪵", "🐚", "🌷", "🍎", "🎁", "🐟", "🪲",
             "🪨", "🌱", "🍐", "🧺", "🪵", "🌼", "🐚", "⭐"
@@ -598,6 +608,7 @@ class EmulationFragment :
                         setStroke(dp(1), android.graphics.Color.rgb(208, 194, 165))
                     }
                 }
+                inventorySlotViews.add(slot)
                 val slotParams = LinearLayout.LayoutParams(0, dp(38), 1f)
                 slotParams.setMargins(dp(2), dp(3), dp(2), dp(3))
                 row.addView(slot, slotParams)
@@ -610,14 +621,7 @@ class EmulationFragment :
                 )
             )
         }
-        panelContent.addView(
-            TextView(requireContext()).apply {
-                text = "Itens ilustrativos — ainda não conectados à mochila do jogo."
-                textSize = 10f
-                setTextColor(android.graphics.Color.rgb(100, 94, 78))
-                setPadding(dp(2), dp(4), dp(2), dp(2))
-            }
-        )
+        panelContent.addView(inventoryStatus)
         val shortcuts = LinearLayout(requireContext()).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER
@@ -712,6 +716,45 @@ class EmulationFragment :
         toggleParams.gravity = Gravity.BOTTOM or Gravity.END
         toggleParams.setMargins(dp(12), dp(12), dp(12), dp(12))
         binding.coordinatorLayout.addView(toggle, toggleParams)
+
+        newLeafInventoryUpdater?.let { perfStatsUpdateHandler.removeCallbacks(it) }
+        val inventoryUpdater = object : Runnable {
+            override fun run() {
+                if (_binding == null || !isAdded) return
+
+                val snapshot = NativeLibrary.getNewLeafInventorySnapshot()
+                if (snapshot.size == 0x50) {
+                    for (index in 0 until 16) {
+                        val itemId =
+                            (snapshot[index * 4].toInt() and 0xFF) or
+                                ((snapshot[index * 4 + 1].toInt() and 0xFF) shl 8)
+                        val appearance = snapshot[0x40 + index].toInt() and 0xFF
+                        val slot = inventorySlotViews[index]
+                        slot.text = if (itemId == 0x7FFE || itemId == 0x7FFD) {
+                            "—"
+                        } else {
+                            itemId.toString(16).uppercase().padStart(4, '0')
+                        }
+                        slot.textSize = 10f
+                        slot.contentDescription =
+                            "Item real ${index + 1}, código hexadecimal ${slot.text}, aparência ${appearance}"
+                    }
+                    inventoryStatus.text =
+                        "Leitura real ativa · códigos hexadecimais · somente leitura."
+                } else {
+                    inventorySlotViews.forEachIndexed { index, slot ->
+                        slot.text = demoItems[index]
+                        slot.textSize = 19f
+                        slot.contentDescription = "Espaço demonstrativo ${index + 1}"
+                    }
+                    inventoryStatus.text =
+                        "Aguardando leitura válida — os emojis são apenas ilustrativos."
+                }
+                perfStatsUpdateHandler.postDelayed(this, 250)
+            }
+        }
+        newLeafInventoryUpdater = inventoryUpdater
+        perfStatsUpdateHandler.post(inventoryUpdater)
     }
 
     fun isDrawerOpen(): Boolean = binding.drawerLayout.isOpen
@@ -762,6 +805,8 @@ class EmulationFragment :
     override fun onDestroyView() {
         perfStatsUpdater?.let { perfStatsUpdateHandler.removeCallbacks(it) }
         perfStatsUpdater = null
+        newLeafInventoryUpdater?.let { perfStatsUpdateHandler.removeCallbacks(it) }
+        newLeafInventoryUpdater = null
         super.onDestroyView()
     }
 
