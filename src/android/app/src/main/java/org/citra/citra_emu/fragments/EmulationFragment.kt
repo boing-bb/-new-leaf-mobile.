@@ -589,6 +589,56 @@ class EmulationFragment :
             "🍃", "🪵", "🐚", "🌷", "🍎", "🎁", "🐟", "🪲",
             "🪨", "🌱", "🍐", "🧺", "🪵", "🌼", "🐚", "⭐"
         )
+        val itemNames = runCatching {
+            requireContext().assets.open("new_leaf_item_names.tsv").bufferedReader().useLines { lines ->
+                lines.mapNotNull { line ->
+                    val parts = line.split('\t', limit = 2)
+                    if (parts.size == 2) {
+                        parts[0].toIntOrNull(16)?.let { it to parts[1] }
+                    } else {
+                        null
+                    }
+                }.toMap()
+            }
+        }.getOrDefault(emptyMap())
+        val translatedItemNames = mapOf(
+            0x2001 to "Maçã",
+            0x2002 to "Laranja",
+            0x2003 to "Pera",
+            0x2004 to "Pêssego",
+            0x2005 to "Cereja",
+            0x2006 to "Coco",
+            0x2007 to "Durião",
+            0x2008 to "Limão",
+            0x2009 to "Lichia",
+            0x200A to "Manga",
+            0x200B to "Caqui",
+            0x200C to "Banana",
+            0x334C to "Machado aluguel",
+            0x334D to "Machado",
+            0x334E to "Machado prata",
+            0x334F to "Machado ouro",
+            0x3350 to "Rede aluguel",
+            0x3351 to "Rede",
+            0x3352 to "Rede prata",
+            0x3353 to "Rede ouro",
+            0x3354 to "Vara aluguel",
+            0x3355 to "Vara de pesca",
+            0x3356 to "Vara prata",
+            0x3357 to "Vara ouro",
+            0x3358 to "Pá aluguel",
+            0x3359 to "Pá",
+            0x335A to "Pá prata",
+            0x335B to "Pá ouro",
+            0x335C to "Regador aluguel",
+            0x335D to "Regador",
+            0x335E to "Regador prata",
+            0x335F to "Regador ouro",
+            0x3360 to "Estilingue aluguel",
+            0x3361 to "Estilingue",
+            0x3362 to "Estilingue prata",
+            0x3363 to "Estilingue ouro"
+        )
         repeat(2) { rowIndex ->
             val row = LinearLayout(requireContext()).apply {
                 orientation = LinearLayout.HORIZONTAL
@@ -724,22 +774,27 @@ class EmulationFragment :
                 val snapshot = NativeLibrary.getNewLeafInventorySnapshot()
                 if (snapshot.size == 0x50) {
                     for (index in 0 until 16) {
-                        val itemId =
+                        val rawItemId =
                             (snapshot[index * 4].toInt() and 0xFF) or
                                 ((snapshot[index * 4 + 1].toInt() and 0xFF) shl 8)
+                        val itemId = rawItemId and 0x7FFF
                         val appearance = snapshot[0x40 + index].toInt() and 0xFF
                         val slot = inventorySlotViews[index]
-                        slot.text = if (itemId == 0x7FFE || itemId == 0x7FFD) {
-                            "—"
-                        } else {
-                            itemId.toString(16).uppercase().padStart(4, '0')
+                        val itemName = when {
+                            itemId == 0x7FFE -> "—"
+                            else -> translatedItemNames[itemId] ?: itemNames[itemId]
+                                ?.replaceFirstChar { it.uppercase() }
+                                ?: "ID ${itemId.toString(16).uppercase().padStart(4, '0')}"
                         }
-                        slot.textSize = 10f
+                        slot.text = itemName
+                        slot.textSize = 8.5f
+                        slot.maxLines = 2
+                        slot.ellipsize = android.text.TextUtils.TruncateAt.END
                         slot.contentDescription =
-                            "Item lido ${index + 1}, código hexadecimal ${slot.text}, aparência ${appearance}"
+                            "Item lido ${index + 1}: ${itemName}; código ${itemId.toString(16).uppercase().padStart(4, '0')}; aparência ${appearance}"
                     }
                     inventoryStatus.text =
-                        "Leitura experimental ativa · IDs hexadecimais · somente leitura."
+                        "Mochila experimental · nomes de itens · somente leitura."
                 } else {
                     inventorySlotViews.forEachIndexed { index, slot ->
                         slot.text = demoItems[index]
