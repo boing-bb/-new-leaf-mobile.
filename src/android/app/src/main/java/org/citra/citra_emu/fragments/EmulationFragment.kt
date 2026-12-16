@@ -624,14 +624,23 @@ class EmulationFragment :
         }
         listOf("MAPA", "FERRAMENTAS", "MENU").forEach { label ->
             val shortcut = TextView(requireContext()).apply {
-                text = label
-                textSize = 9f
+                text = if (label == "MENU") label else "$label  ·  EM BREVE"
+                textSize = if (label == "MENU") 9f else 8f
                 gravity = Gravity.CENTER
                 setTextColor(android.graphics.Color.rgb(36, 39, 31))
                 setPadding(dp(8), dp(7), dp(8), dp(7))
                 background = android.graphics.drawable.GradientDrawable().apply {
                     setColor(android.graphics.Color.rgb(208, 232, 201))
                     cornerRadius = dp(9).toFloat()
+                }
+                if (label == "MENU") {
+                    isClickable = true
+                    isFocusable = true
+                    contentDescription = "Abrir menu do emulador"
+                    setOnClickListener { binding.drawerLayout.open() }
+                } else {
+                    alpha = 0.72f
+                    contentDescription = "$label ainda não integrado"
                 }
             }
             val shortcutParams = LinearLayout.LayoutParams(
@@ -671,7 +680,28 @@ class EmulationFragment :
             tag = "new_leaf_overlay_toggle"
             setOnClickListener {
                 val opening = panel.visibility != View.VISIBLE
-                panel.visibility = if (opening) View.VISIBLE else View.GONE
+                panel.animate().cancel()
+                if (opening) {
+                    panel.visibility = View.VISIBLE
+                    panel.alpha = 0f
+                    panel.translationY = dp(20).toFloat()
+                    panel.animate()
+                        .alpha(1f)
+                        .translationY(0f)
+                        .setDuration(180)
+                        .start()
+                } else {
+                    panel.animate()
+                        .alpha(0f)
+                        .translationY(dp(20).toFloat())
+                        .setDuration(140)
+                        .withEndAction {
+                            panel.visibility = View.GONE
+                            panel.alpha = 1f
+                            panel.translationY = 0f
+                        }
+                        .start()
+                }
                 text = if (opening) "Fechar" else "Mochila"
             }
         }
