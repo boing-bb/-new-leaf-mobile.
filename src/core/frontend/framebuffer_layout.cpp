@@ -448,9 +448,9 @@ static FramebufferLayout AnimalCrossingOverlayFrameLayout(u32 width, u32 height,
     const u32 margin = std::max(4U, width / 80U);
 
     const Common::Rectangle<u32> main_screen{0, 0, width, height};
-    const Common::Rectangle<u32> overlay_screen{
-        width - overlay_width - margin, height - overlay_height - margin,
-        width - margin, height - margin};
+    const Common::Rectangle<u32> overlay_screen{width - overlay_width - margin,
+                                                height - overlay_height - margin, width - margin,
+                                                height - margin};
 
     if (swapped) {
         res.bottom_screen = main_screen;
@@ -517,8 +517,8 @@ FramebufferLayout FrameLayoutFromResolutionScale(u32 res_scale, bool is_secondar
                 layout = AnimalCrossingOverlayFrameLayout(
                     width, height, swapped, Settings::values.upright_screen.GetValue());
             } else {
-                layout = SingleFrameLayout(
-                    width, height, swapped, Settings::values.upright_screen.GetValue());
+                layout = SingleFrameLayout(width, height, swapped,
+                                           Settings::values.upright_screen.GetValue());
             }
             break;
         }
