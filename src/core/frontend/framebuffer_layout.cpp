@@ -422,6 +422,42 @@ FramebufferLayout CustomFrameLayout(u32 width, u32 height, bool is_swapped, bool
     }
 }
 
+#ifdef ANDROID
+// Draw the 3DS lower display as a small touchable panel over the main display.
+// The Android app switches to this layout only while New Leaf's pocket UI is requested.
+static FramebufferLayout AnimalCrossingOverlayFrameLayout(u32 width, u32 height, bool swapped,
+                                                          bool upright) {
+    ASSERT(width > 0);
+    ASSERT(height > 0);
+    if (upright) {
+        std::swap(width, height);
+    }
+
+    FramebufferLayout res{width, height, !swapped, swapped, {}, {}, !upright};
+    const u32 overlay_width = static_cast<u32>(width / 2.25f);
+    const u32 overlay_height = static_cast<u32>(height / 2.25f);
+    const u32 margin = std::max(4U, width / 80U);
+
+    const Common::Rectangle<u32> main_screen{0, 0, width, height};
+    const Common::Rectangle<u32> overlay_screen{
+        width - overlay_width - margin, height - overlay_height - margin,
+        width - margin, height - margin};
+
+    if (swapped) {
+        res.bottom_screen = main_screen;
+        res.top_screen = overlay_screen;
+    } else {
+        res.top_screen = main_screen;
+        res.bottom_screen = overlay_screen;
+    }
+
+    if (upright) {
+        return reverseLayout(res);
+    }
+    return res;
+}
+#endif
+
 FramebufferLayout FrameLayoutFromResolutionScale(u32 res_scale, bool is_secondary,
                                                  bool is_portrait) {
     u32 width, height, gap;
@@ -536,6 +572,22 @@ FramebufferLayout FrameLayoutFromResolutionScale(u32 res_scale, bool is_secondar
                                       Settings::values.upright_screen.GetValue(), 1,
                                       Settings::SmallScreenPosition::MiddleRight);
             break;
+#ifdef ANDROID
+        case Settings::LayoutOption::AnimalCrossingOverlay:
+            width = (Settings::values.swap_screen.GetValue() ? Core::kScreenBottomWidth
+                                                             : Core::kScreenTopWidth) *
+                    res_scale;
+            height = (Settings::values.swap_screen.GetValue() ? Core::kScreenBottomHeight
+                                                              : Core::kScreenTopHeight) *
+                     res_scale;
+            if (Settings::values.upright_screen.GetValue()) {
+                std::swap(width, height);
+            }
+            layout = AnimalCrossingOverlayFrameLayout(
+                width, height, Settings::values.swap_screen.GetValue(),
+                Settings::values.upright_screen.GetValue());
+            break;
+#endif
         case Settings::LayoutOption::HybridScreen:
             height = Core::kScreenTopHeight * res_scale;
 
@@ -704,6 +756,9 @@ std::pair<unsigned, unsigned> GetMinimumSizeFromLayout(Settings::LayoutOption la
 
     switch (layout) {
     case Settings::LayoutOption::SingleScreen:
+#ifdef ANDROID
+    case Settings::LayoutOption::AnimalCrossingOverlay:
+#endif
 #ifndef ANDROID
     case Settings::LayoutOption::SeparateWindows:
 #endif
