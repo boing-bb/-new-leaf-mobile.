@@ -89,7 +89,7 @@ class ScreenAdjustmentUtil(private val context: Context, private val windowManag
                 CitraSettings.activeSettings.get(IntSetting.PORTRAIT_SCREEN_LAYOUT)
             val nextLayout =
                 if (currentLayout == PortraitScreenLayout.ANIMAL_CROSSING_OVERLAY.int) {
-                    PortraitScreenLayout.TOP_FULL_WIDTH.int
+                    PortraitScreenLayout.SINGLE_SCREEN.int
                 } else {
                     PortraitScreenLayout.ANIMAL_CROSSING_OVERLAY.int
                 }
@@ -111,7 +111,7 @@ class ScreenAdjustmentUtil(private val context: Context, private val windowManag
             if (NativeLibrary.isPortraitMode()) {
                 CitraSettings.activeSettings.setByCurrentState(
                     IntSetting.PORTRAIT_SCREEN_LAYOUT,
-                    PortraitScreenLayout.TOP_FULL_WIDTH.int
+                    PortraitScreenLayout.SINGLE_SCREEN.int
                 )
                 SettingsFile.saveSetting(
                     IntSetting.PORTRAIT_SCREEN_LAYOUT,
