@@ -225,3 +225,13 @@ A further source check located `SvSaveIo::State` at `0x00952490`; its `isSaving`
 ### Executable identity caveat
 
 The decompilation stores its symbols under `config/0004000000086300`, while the Android overlay is currently gated to the standalone USA Welcome amiibo title ID `0x0004000000198E00`. The decompilation README describes its target as Welcome amiibo USA 1.5, but these are distinct program IDs. Until the standalone title's loaded code/data mapping is compared with the exact decompilation target, the static addresses remain diagnostic candidates only. A mapped address and a plausible pointer are not sufficient proof of binary identity.
+
+### Inventory snapshot validation and item-name lookup (2026-12-16)
+
+The native sampler now also requires a 4-byte-aligned player pointer and validates all 16 entries before publishing a snapshot:
+- Each item name is normalized with the documented 15-bit mask.
+- Accepted names are the empty-item sentinel `0x7FFE`, field-item names `0x0001..0x00FD`, or usual item names `0x2000..0x372A`.
+- Each appearance byte must be in the documented range `0..3`.
+- If any slot fails validation, the entire snapshot is withheld rather than displaying a partially plausible inventory.
+
+The Android app now bundles `src/android/app/src/main/assets/new_leaf_item_names.tsv`, generated from the decompilation's item-name list for the usual-item range. The overlay masks the name flag, translates common fruit and tool names into Portuguese, and resolves the remaining known IDs to their source item names. Unknown IDs remain visibly marked as IDs rather than guessed names. This is still a diagnostic read-only display; it does not yet render official game icons or implement item actions.
