@@ -78,6 +78,60 @@ class ScreenAdjustmentUtil(private val context: Context, private val windowManag
         NativeLibrary.updateFramebuffer(NativeLibrary.isPortraitMode())
     }
 
+    // Keep the lower display visible as a compact panel during exploration.
+    // Y enlarges it; the next Y press returns to the corner overlay.
+    fun toggleAnimalCrossingInventoryLayout() {
+        if (!isAnimalCrossingNewLeaf(NativeLibrary.getRunningTitleId())) return
+        if (NativeLibrary.isPortraitMode()) {
+            val current = CitraSettings.activeSettings.get(IntSetting.PORTRAIT_SCREEN_LAYOUT)
+            val next = if (current == PortraitScreenLayout.ANIMAL_CROSSING_BOTTOM_SCREEN.int) {
+                PortraitScreenLayout.ANIMAL_CROSSING_OVERLAY.int
+            } else {
+                PortraitScreenLayout.ANIMAL_CROSSING_BOTTOM_SCREEN.int
+            }
+            changePortraitOrientation(next)
+        } else {
+            val current = CitraSettings.activeSettings.get(IntSetting.SCREEN_LAYOUT)
+            val next = if (current == ScreenLayout.ANIMAL_CROSSING_BOTTOM_SCREEN.int) {
+                ScreenLayout.ANIMAL_CROSSING_OVERLAY.int
+            } else {
+                ScreenLayout.ANIMAL_CROSSING_BOTTOM_SCREEN.int
+            }
+            changeScreenOrientation(next)
+        }
+    }
+
+    fun prepareAnimalCrossingOverlayLayout(titleId: Long) {
+        if (!isAnimalCrossingNewLeaf(titleId)) return
+        if (NativeLibrary.isPortraitMode()) {
+            CitraSettings.activeSettings.setByCurrentState(
+                IntSetting.PORTRAIT_SCREEN_LAYOUT,
+                PortraitScreenLayout.ANIMAL_CROSSING_OVERLAY.int
+            )
+            SettingsFile.saveSetting(IntSetting.PORTRAIT_SCREEN_LAYOUT, CitraSettings.activeSettings)
+        } else {
+            CitraSettings.activeSettings.setByCurrentState(
+                IntSetting.SCREEN_LAYOUT,
+                ScreenLayout.ANIMAL_CROSSING_OVERLAY.int
+            )
+            SettingsFile.saveSetting(IntSetting.SCREEN_LAYOUT, CitraSettings.activeSettings)
+        }
+    }
+
+    companion object {
+        private val animalCrossingNewLeafTitleIds = setOf(
+            0x0004000000086300L, // New Leaf - North America
+            0x0004000000086400L, // New Leaf - Europe/Australia
+            0x0004000000086200L, // New Leaf - Japan
+            0x0004000000198E00L, // Welcome amiibo - North America
+            0x0004000000198F00L, // Welcome amiibo - Europe/Australia
+            0x0004000000198D00L // Welcome amiibo - Japan
+        )
+
+        fun isAnimalCrossingNewLeaf(titleId: Long): Boolean =
+            titleId in animalCrossingNewLeafTitleIds
+    }
+
     fun changeSecondaryOrientation(layoutOption: Int) {
         CitraSettings.activeSettings.setByCurrentState(
             IntSetting.SECONDARY_DISPLAY_LAYOUT,
