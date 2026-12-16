@@ -161,12 +161,13 @@ class EmulationFragment :
 
         // So this fragment doesn't restart on configuration changes; i.e. rotation.
         retainInstance = true
-        emulationState = EmulationState(launchPath)
         screenAdjustmentUtil =
             ScreenAdjustmentUtil(
                 requireContext(),
                 requireActivity().windowManager
             )
+        screenAdjustmentUtil.prepareAnimalCrossingOverlayLayout(game.titleId)
+        emulationState = EmulationState(launchPath)
         EmulationLifecycleUtil.addPauseResumeHook(onPause)
         EmulationLifecycleUtil.addShutdownHook(onShutdown)
     }
@@ -201,6 +202,11 @@ class EmulationFragment :
             return
         }
         binding.surfaceEmulation.holder.addCallback(this)
+        if (ScreenAdjustmentUtil.isAnimalCrossingNewLeaf(game.titleId)) {
+            binding.surfaceInputOverlay.post {
+                binding.surfaceInputOverlay.configureAnimalCrossingControls()
+            }
+        }
         binding.doneControlConfig.setOnClickListener {
             binding.doneControlConfig.visibility = View.GONE
             binding.surfaceInputOverlay.setIsInEditMode(false)
