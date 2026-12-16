@@ -67,6 +67,7 @@ enum class PortraitLayoutOption : u32 {
     PortraitOriginal,
 #ifdef ANDROID
     AnimalCrossingOverlay,
+    PortraitSingleScreen,
 #endif
 };
 
