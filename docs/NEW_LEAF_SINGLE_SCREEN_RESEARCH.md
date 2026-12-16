@@ -1,0 +1,39 @@
+# New Leaf single-screen adaptation: technical research
+
+## Decision
+
+Keep the game running in Azahar and move game-aware UI adaptation into a per-title 3GX plugin, with an Android overlay in the emulator host. Do not treat framebuffer resizing or a permanent lower-screen thumbnail as the finished solution.
+
+## Findings
+
+- Azahar's PLG_LDR is already present in this fork. It loads a title-specific plugin from `sdmc/luma/plugins/<TITLE_ID>/*.3gx`, or `default.3gx`. The existing Android build therefore has a plausible plugin-loading path; we need to verify the setting is enabled and that a test plugin loads on Android.
+- Public New Leaf projects already exist: Vapecord-ACNL-Plugin and Miku-ACNL3gx. Their source trees contain game-specific region/version address tables, inventory state access, menu identifiers, and layout-related code. This means we do not need to discover every New Leaf memory structure from zero.
+- Vapecord's README says it supports multiple New Leaf regions and Welcome Luxury. Its license is PolyForm Noncommercial 1.0.0, so treat it as a research reference unless distribution rights are separately cleared.
+- Miku-ACNL3gx is MIT-licensed. Its README describes a CTRPluginFramework-based New Leaf 3GX plugin; it is a more practical source to evaluate for reusable code, while respecting its license and checking which game versions it actually supports.
+- Stars Deluxe documents a working architecture for another 3DS game: plugin detects game UI state and keeps the original lower-screen logic active, while the Android host draws a native-resolution overlay. Its game-specific hooks and offsets cannot be reused for New Leaf.
+
+## What the current branch does not do
+
+The current `AnimalCrossingOverlayFrameLayout` only composites the original lower framebuffer as a small panel. The Y handler toggles that layout. There is no game-state detection, no automatic dialogue/menu detection, and no replacement UI yet. This explains why the previous APK did not meet the requested experience.
+
+## Proposed implementation sequence
+
+1. Verify 3GX loading on the current Android fork with a minimal New Leaf test plugin (log/visible heartbeat only).
+2. Identify the exact supported New Leaf title IDs and revisions from the public plugin projects; reject unknown builds safely.
+3. Prototype one state detector: inventory open/closed and selected slot. Keep the game's original input and inventory logic authoritative.
+4. Publish a small, versioned UI-state block from the plugin to the Android host; render a simple inventory overlay above the main display.
+5. Add dialogue and choice capture only after inventory detection is stable. Keep a fallback to the original lower screen for unsupported menus.
+6. Remove the old Y-to-thumbnail toggle once the game-aware overlay is functional.
+
+## Build issue observed
+
+The latest Android vanilla Actions job failed before compiling project C++/Kotlin: Gradle could not resolve the Android Gradle Plugin marker for `com.android.application:8.13.2` from the configured plugin repositories. The Google Play Android job in the same workflow completed successfully. Treat this as a dependency-resolution/build-environment issue until a clean rerun establishes otherwise; it is not evidence that the new layout code compiles.
+
+## References
+
+- Stars Deluxe architecture: https://github.com/bigslayerrr/stars-deluxe/blob/main/docs/ARCHITECTURE.md
+- Stars Deluxe Android/3GX integration notes: https://github.com/bigslayerrr/stars-deluxe/blob/main/emulator/README.md
+- Vapecord New Leaf plugin: https://github.com/RedShyGuy/Vapecord-ACNL-Plugin
+- Miku New Leaf 3GX plugin (MIT): https://github.com/TaiyakiSontyo/Miku-ACNL3gx
+- New Leaf Welcome Amiibo decompilation research: https://github.com/andrigamerita/ACNLWA-Decomp
+- Azahar 3GX plugin support: https://github.com/azahar-emu/azahar/releases
