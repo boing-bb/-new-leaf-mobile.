@@ -204,7 +204,7 @@ This is a materially stronger route than scanning memory for a guessed player st
 
 A first native bridge implementation has now been added on the identity-controls feature branch:
 
-- Registers a `Core::WorkPoint::FrameEnd` callback only when the loaded program ID is the USA Welcome amiibo title ID `0x0004000000198E00`.
+- Registers a `Core::WorkPoint::FrameEnd` callback only for the decompilation target title ID `0x0004000000086300` (the original USA release with the matching 1.5 update), not for the standalone Welcome amiibo re-release.
 - Samples once every four frames on the emulation thread; Android never calls the guest-memory APIs.
 - Finds the matching process by `codeset->program_id`, validates the complete pointer-global and inventory ranges page by page, reads the 32-bit `g_pSvCurrentPlayer` pointer at `0x00AB014C`, then reads the `0x50)-byte inventory member at player-relative `0x6BD0`.
 - Publishes only a mutex-protected byte snapshot through `NativeLibrary.getNewLeafInventorySnapshot()`. It returns an empty byte array when no valid snapshot is available.
@@ -224,7 +224,7 @@ A further source check located `SvSaveIo::State` at `0x00952490`; its `isSaving`
 
 ### Executable identity caveat
 
-The decompilation stores its symbols under `config/0004000000086300`, while the Android overlay is currently gated to the standalone USA Welcome amiibo title ID `0x0004000000198E00`. The decompilation README describes its target as Welcome amiibo USA 1.5, but these are distinct program IDs. Until the standalone title's loaded code/data mapping is compared with the exact decompilation target, the static addresses remain diagnostic candidates only. A mapped address and a plausible pointer are not sufficient proof of binary identity.
+The decompilation README identifies its target as Welcome amiibo USA 1.5, but its executable/config ID is `0x0004000000086300` (the original USA release updated to 1.5). The standalone Welcome amiibo re-release has a different ID, `0x0004000000198E00`. These are distinct program IDs and must not be treated as interchangeable. The native sampler is now gated to `0x0004000000086300`, matching the decompilation target; the Android New Leaf overlay remains gated to `0x0004000000198E00`. Therefore the read-only sampler deliberately does not read memory from the standalone re-release yet. Its code/data mapping must be independently established before enabling any reads there.
 
 ### Inventory snapshot validation and item-name lookup (2026-12-16)
 
@@ -246,3 +246,12 @@ A source-level consistency pass was performed against the saved branch:
 - A third-party notice records the lookup table's CC0 1.0 source.
 
 This is a static source check only. No Gradle/CMake build, emulator run, device test, or live-game comparison has been performed. The native sampler must not be treated as confirmed working until those tests pass.
+
+
+## Title-ID safety correction (2026-12-16)
+
+- Verified the decompilation README and config path: the audited USA 1.5 executable target is `0004000000086300`.
+- Verified the standalone Welcome amiibo re-release ID is `0004000000198E00`; these are separate releases, not aliases.
+- Corrected the native sampler gate to `0004000000086300`. The overlay's UI gate remains on the standalone re-release ID, but no guest-memory sampling is enabled for it until its mapping is verified.
+- The decomp source explicitly declares `g_pSvCurrentPlayer` at `0x00AB014C`, and `SvGetCurrentPlayer()` returns it. `SvSaveIo::s_State` is at `0x00952490`, and `isSaving` is its second byte, consistent with `0x00952494`. These source declarations support the candidate addresses for the decomp target only; they do not validate them against the standalone re-release binary or an actual running dump.
+- This is a source-level safety correction only. No APK build, emulator run, or device test was performed.
