@@ -77,3 +77,28 @@ Decision: do not add a JNI memory-read method that polls memory from the Android
 - `src/core/hle/kernel/kernel.h`
 - `src/core/hle/kernel/process.h`
 - `src/core/memory.h`
+
+
+## Follow-up audit: safe core-side sampling point (2026-12-16)
+
+A second source inspection found a better synchronization primitive than a JNI call into emulated memory:
+
+- `Core::System` exposes `RegisterWork(WorkPoint, callback)`, `UnregisterWork(id)`, and `NotifyPendingWork()`.
+- The API contract says registered callbacks execute on the emulation thread outside guest execution. Registration/unregistration must happen on that thread or while emulation is stopped, and never from inside a callback.
+- `WorkPoint::FrameEnd` is explicitly defined as the end of a frame before the frame limiter.
+- Android's `RunCitra()` calls `system.RegisterCoreLoopThreadId()` immediately before entering the `system.RunLoop()` loop. This is a plausible place to register a New Leaf sampler, provided registration and unregistration remain on that same lifecycle thread.
+- `KernelSystem::GetProcessList()` exposes shared process references; `Process::codeset->program_id` identifies the process title. This is safer for selecting the New Leaf application process than assuming `GetCurrentProcess()` always refers to the game at an arbitrary callback.
+- `MemorySystem::IsValidVirtualAddress(process, address)` and process-specific `ReadBlock(process, address, buffer, size)` provide validation and read primitives. They are not, by themselves, proof that any candidate New Leaf address or structure is correct.
+
+### Proposed read-only bridge (not implemented yet)
+
+1. Register a lightweight `FrameEnd` work callback from the emulation thread after the core loop thread ID is registered.
+2. In that callback, locate the process whose `codeset->program_id` equals the active New Leaf title ID. Do not retain a raw process pointer across shutdown or savestate transitions.
+3. Read only a bounded, explicitly verified structure after the Welcome amiibo revision and addresses have been independently validated. Validate the complete requested range before copying.
+4. Publish a small immutable snapshot to the Android layer through synchronized/atomic storage. The Android UI must consume only that snapshot; it must never call `Memory()`, `Kernel()`, or `ReadBlock()` directly.
+5. Unregister the work callback on the emulation thread before core shutdown. Reset the snapshot whenever the title changes, emulation stops, or the core is reinitialized.
+6. Keep the first bridge read-only. No writes, input interception, or guessed offsets.
+
+### Important remaining blocker
+
+This establishes a candidate safe execution point and process-selection strategy, not the New Leaf data layout. No inventory address, open-state flag, slot structure, or supported revision mapping has been verified. The bridge must remain dormant until those facts are sourced and cross-checked. A callback every frame should also be profiled; sampling can be throttled after correctness is established.
