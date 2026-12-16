@@ -78,6 +78,55 @@ class ScreenAdjustmentUtil(private val context: Context, private val windowManag
         NativeLibrary.updateFramebuffer(NativeLibrary.isPortraitMode())
     }
 
+    // Toggle the lower 3DS display as an overlay on top of the main screen while New Leaf's pocket UI is open.
+    fun toggleAnimalCrossingInventoryLayout() {
+        if (!isAnimalCrossingNewLeaf(NativeLibrary.getRunningTitleId())) {
+            return
+        }
+
+        if (NativeLibrary.isPortraitMode()) {
+            val currentLayout =
+                CitraSettings.activeSettings.get(IntSetting.PORTRAIT_SCREEN_LAYOUT)
+            val nextLayout =
+                if (currentLayout == PortraitScreenLayout.ANIMAL_CROSSING_OVERLAY.int) {
+                    PortraitScreenLayout.SINGLE_SCREEN.int
+                } else {
+                    PortraitScreenLayout.ANIMAL_CROSSING_OVERLAY.int
+                }
+            changePortraitOrientation(nextLayout)
+        } else {
+            val currentLayout = CitraSettings.activeSettings.get(IntSetting.SCREEN_LAYOUT)
+            val nextLayout = if (currentLayout == ScreenLayout.ANIMAL_CROSSING_OVERLAY.int) {
+                ScreenLayout.SINGLE_SCREEN.int
+            } else {
+                ScreenLayout.ANIMAL_CROSSING_OVERLAY.int
+            }
+            changeScreenOrientation(nextLayout)
+        }
+    }
+
+    // Start New Leaf with only the main display; the lower display is composited over it on demand.
+    fun prepareAnimalCrossingOverlayLayout(titleId: Long) {
+        if (isAnimalCrossingNewLeaf(titleId)) {
+            if (NativeLibrary.isPortraitMode()) {
+                CitraSettings.activeSettings.setByCurrentState(
+                    IntSetting.PORTRAIT_SCREEN_LAYOUT,
+                    PortraitScreenLayout.SINGLE_SCREEN.int
+                )
+                SettingsFile.saveSetting(
+                    IntSetting.PORTRAIT_SCREEN_LAYOUT,
+                    CitraSettings.activeSettings
+                )
+            } else {
+                CitraSettings.activeSettings.setByCurrentState(
+                    IntSetting.SCREEN_LAYOUT,
+                    ScreenLayout.SINGLE_SCREEN.int
+                )
+                SettingsFile.saveSetting(IntSetting.SCREEN_LAYOUT, CitraSettings.activeSettings)
+            }
+        }
+    }
+
     fun changeSecondaryOrientation(layoutOption: Int) {
         CitraSettings.activeSettings.setByCurrentState(
             IntSetting.SECONDARY_DISPLAY_LAYOUT,
@@ -120,5 +169,19 @@ class ScreenAdjustmentUtil(private val context: Context, private val windowManag
         SettingsFile.saveSetting(BooleanSetting.UPRIGHT_SCREEN, CitraSettings.activeSettings)
         NativeLibrary.reloadSettings()
         NativeLibrary.updateFramebuffer(NativeLibrary.isPortraitMode())
+    }
+    companion object {
+        // New Leaf and Welcome amiibo title IDs for North America, Europe/Australia, and Japan.
+        private val animalCrossingNewLeafTitleIds = setOf(
+            0x0004000000086300L, // New Leaf - North America
+            0x0004000000086400L, // New Leaf - Europe/Australia
+            0x0004000000086200L, // New Leaf - Japan
+            0x0004000000198E00L, // Welcome amiibo - North America
+            0x0004000000198F00L, // Welcome amiibo - Europe/Australia
+            0x0004000000198D00L // Welcome amiibo - Japan
+        )
+
+        fun isAnimalCrossingNewLeaf(titleId: Long): Boolean =
+            titleId in animalCrossingNewLeafTitleIds
     }
 }

@@ -30,6 +30,7 @@ import kotlin.math.min
 import org.citra.citra_emu.CitraApplication
 import org.citra.citra_emu.NativeLibrary
 import org.citra.citra_emu.R
+import org.citra.citra_emu.display.ScreenAdjustmentUtil
 import org.citra.citra_emu.features.input.Hotkey
 import org.citra.citra_emu.features.settings.model.BooleanSetting
 import org.citra.citra_emu.features.settings.model.CitraSettings
@@ -50,6 +51,11 @@ class InputOverlay(context: Context?, attrs: AttributeSet?) :
     private val overlayButtons: MutableSet<InputOverlayDrawableButton> = HashSet()
     private val overlayDpads: MutableSet<InputOverlayDrawableDpad> = HashSet()
     private val overlayJoysticks: MutableSet<InputOverlayDrawableJoystick> = HashSet()
+    private val screenAdjustmentUtil by lazy {
+        val activity = NativeLibrary.sEmulationActivity.get()
+            ?: throw IllegalStateException("EmulationActivity is unavailable")
+        ScreenAdjustmentUtil(activity, activity.windowManager)
+    }
     private var isInEditMode = false
     private var buttonBeingConfigured: InputOverlayDrawableButton? = null
     private var dpadBeingConfigured: InputOverlayDrawableDpad? = null
@@ -209,7 +215,11 @@ class InputOverlay(context: Context?, attrs: AttributeSet?) :
                     }
                     anyOverlayStateChanged = true
                     // TODO - switch these to using standard hotkey buttons instead of nativelibrary buttons
-                    if (button.id == NativeLibrary.ButtonType.BUTTON_SWAP &&
+                    if (button.id == NativeLibrary.ButtonType.BUTTON_Y &&
+                        button.status == NativeLibrary.ButtonState.PRESSED
+                    ) {
+                        screenAdjustmentUtil.toggleAnimalCrossingInventoryLayout()
+                    } else if (button.id == NativeLibrary.ButtonType.BUTTON_SWAP &&
                         button.status == NativeLibrary.ButtonState.PRESSED
                     ) {
                         swapScreen()
@@ -640,6 +650,43 @@ class InputOverlay(context: Context?, attrs: AttributeSet?) :
                 )
             )
         }
+    }
+
+    // AI-assisted: move virtual controls away from New Leaf's lower-screen touch area.
+    fun configureAnimalCrossingControls() {
+        if (resources.configuration.orientation != Configuration.ORIENTATION_LANDSCAPE ||
+            preferences.getBoolean("NewLeafControlsConfigured", false)
+        ) {
+            return
+        }
+
+        var maxX = width.toFloat()
+        var maxY = height.toFloat()
+        if (maxY > maxX) {
+            val temp = maxX
+            maxX = maxY
+            maxY = temp
+        }
+        val cutout = ViewCompat.getRootWindowInsets(this)?.displayCutout
+        maxX -= (cutout?.safeInsetLeft?.plus(cutout.safeInsetRight) ?: 0)
+        maxY -= (cutout?.safeInsetTop?.plus(cutout.safeInsetBottom) ?: 0)
+
+        val editor = preferences.edit()
+        fun place(button: Int, x: Float, y: Float) {
+            editor.putFloat("$button-X", maxX * x)
+            editor.putFloat("$button-Y", maxY * y)
+        }
+
+        place(NativeLibrary.ButtonType.BUTTON_A, 0.95f, 0.30f)
+        place(NativeLibrary.ButtonType.BUTTON_B, 0.88f, 0.37f)
+        place(NativeLibrary.ButtonType.BUTTON_X, 0.88f, 0.21f)
+        place(NativeLibrary.ButtonType.BUTTON_Y, 0.82f, 0.30f)
+        place(NativeLibrary.ButtonType.STICK_C, 0.72f, 0.30f)
+        place(NativeLibrary.ButtonType.BUTTON_ZR, 0.95f, 0.12f)
+        place(NativeLibrary.ButtonType.TRIGGER_R, 0.92f, 0.02f)
+        place(Hotkey.COMBO_BUTTON.button, 0.72f, 0.12f)
+        editor.putBoolean("NewLeafControlsConfigured", true).apply()
+        refreshControls()
     }
 
     fun refreshControls() {

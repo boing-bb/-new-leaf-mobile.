@@ -422,6 +422,51 @@ FramebufferLayout CustomFrameLayout(u32 width, u32 height, bool is_swapped, bool
     }
 }
 
+#ifdef ANDROID
+// Draw the 3DS lower display as a small touchable panel over the main display.
+// The Android app switches to this layout only while New Leaf's pocket UI is requested.
+static FramebufferLayout AnimalCrossingOverlayFrameLayout(u32 width, u32 height, bool swapped,
+                                                          bool upright) {
+    ASSERT(width > 0);
+    ASSERT(height > 0);
+    if (upright) {
+        std::swap(width, height);
+    }
+
+    FramebufferLayout res{width, height, true, true, {}, {}, !upright};
+    // Keep the lower display large enough for touch controls and inventory text.
+    const u32 main_native_width = swapped ? Core::kScreenBottomWidth : Core::kScreenTopWidth;
+    const u32 main_native_height = swapped ? Core::kScreenBottomHeight : Core::kScreenTopHeight;
+    const u32 overlay_native_width = swapped ? Core::kScreenTopWidth : Core::kScreenBottomWidth;
+    const u32 overlay_native_height = swapped ? Core::kScreenTopHeight : Core::kScreenBottomHeight;
+    const float overlay_width_ratio =
+        std::min(0.82f, static_cast<float>(overlay_native_width) / main_native_width * 0.82f);
+    const float overlay_height_ratio =
+        std::min(0.82f, static_cast<float>(overlay_native_height) / main_native_height * 0.82f);
+    const u32 overlay_width = static_cast<u32>(width * overlay_width_ratio);
+    const u32 overlay_height = static_cast<u32>(height * overlay_height_ratio);
+    const u32 margin = std::max(4U, width / 80U);
+
+    const Common::Rectangle<u32> main_screen{0, 0, width, height};
+    const Common::Rectangle<u32> overlay_screen{width - overlay_width - margin,
+                                                height - overlay_height - margin, width - margin,
+                                                height - margin};
+
+    if (swapped) {
+        res.bottom_screen = main_screen;
+        res.top_screen = overlay_screen;
+    } else {
+        res.top_screen = main_screen;
+        res.bottom_screen = overlay_screen;
+    }
+
+    if (upright) {
+        return reverseLayout(res);
+    }
+    return res;
+}
+#endif
+
 FramebufferLayout FrameLayoutFromResolutionScale(u32 res_scale, bool is_secondary,
                                                  bool is_portrait) {
     u32 width, height, gap;
@@ -459,6 +504,25 @@ FramebufferLayout FrameLayoutFromResolutionScale(u32 res_scale, bool is_secondar
             height = (Core::kScreenTopHeight + Core::kScreenBottomHeight) * res_scale;
             layout = PortraitOriginalLayout(width, height, Settings::values.swap_screen.GetValue());
             break;
+#ifdef ANDROID
+        case Settings::PortraitLayoutOption::AnimalCrossingOverlay:
+        case Settings::PortraitLayoutOption::PortraitSingleScreen: {
+            const bool swapped = Settings::values.swap_screen.GetValue();
+            width = (swapped ? Core::kScreenBottomWidth : Core::kScreenTopWidth) * res_scale;
+            height = (swapped ? Core::kScreenBottomHeight : Core::kScreenTopHeight) * res_scale;
+            if (Settings::values.upright_screen.GetValue()) {
+                std::swap(width, height);
+            }
+            if (layout_option == Settings::PortraitLayoutOption::AnimalCrossingOverlay) {
+                layout = AnimalCrossingOverlayFrameLayout(
+                    width, height, swapped, Settings::values.upright_screen.GetValue());
+            } else {
+                layout = SingleFrameLayout(width, height, swapped,
+                                           Settings::values.upright_screen.GetValue());
+            }
+            break;
+        }
+#endif
         }
     } else {
         auto layout_option = Settings::values.layout_option.GetValue();
@@ -536,6 +600,22 @@ FramebufferLayout FrameLayoutFromResolutionScale(u32 res_scale, bool is_secondar
                                       Settings::values.upright_screen.GetValue(), 1,
                                       Settings::SmallScreenPosition::MiddleRight);
             break;
+#ifdef ANDROID
+        case Settings::LayoutOption::AnimalCrossingOverlay:
+            width = (Settings::values.swap_screen.GetValue() ? Core::kScreenBottomWidth
+                                                             : Core::kScreenTopWidth) *
+                    res_scale;
+            height = (Settings::values.swap_screen.GetValue() ? Core::kScreenBottomHeight
+                                                              : Core::kScreenTopHeight) *
+                     res_scale;
+            if (Settings::values.upright_screen.GetValue()) {
+                std::swap(width, height);
+            }
+            layout = AnimalCrossingOverlayFrameLayout(width, height,
+                                                      Settings::values.swap_screen.GetValue(),
+                                                      Settings::values.upright_screen.GetValue());
+            break;
+#endif
         case Settings::LayoutOption::HybridScreen:
             height = Core::kScreenTopHeight * res_scale;
 
@@ -704,6 +784,9 @@ std::pair<unsigned, unsigned> GetMinimumSizeFromLayout(Settings::LayoutOption la
 
     switch (layout) {
     case Settings::LayoutOption::SingleScreen:
+#ifdef ANDROID
+    case Settings::LayoutOption::AnimalCrossingOverlay:
+#endif
 #ifndef ANDROID
     case Settings::LayoutOption::SeparateWindows:
 #endif

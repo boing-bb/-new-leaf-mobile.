@@ -1,6 +1,6 @@
 // Copyright 2023-2026 Citra Emulator Project / Azahar Emulator Project
-// Licensed under GPLv2 or any later version
-// Refer to the misc/licenses/gplv2.txt file included.
+// Licensed under GPLv3 or any later version
+// Refer to the LICENSE.txt file included.
 
 package org.citra.citra_emu.display
 
@@ -11,7 +11,8 @@ enum class ScreenLayout(val int: Int) {
     LARGE_SCREEN(2),
     SIDE_SCREEN(3),
     HYBRID_SCREEN(4),
-    CUSTOM_LAYOUT(5);
+    CUSTOM_LAYOUT(5),
+    ANIMAL_CROSSING_OVERLAY(6);
 
     companion object {
         fun from(int: Int): ScreenLayout = entries.firstOrNull { it.int == int } ?: LARGE_SCREEN
@@ -37,7 +38,9 @@ enum class PortraitScreenLayout(val int: Int) {
     // These must match what is defined in src/common/settings.h
     TOP_FULL_WIDTH(0),
     CUSTOM_PORTRAIT_LAYOUT(1),
-    ORIGINAL(2);
+    ORIGINAL(2),
+    ANIMAL_CROSSING_OVERLAY(3),
+    SINGLE_SCREEN(4);
 
     companion object {
         fun from(int: Int): PortraitScreenLayout =

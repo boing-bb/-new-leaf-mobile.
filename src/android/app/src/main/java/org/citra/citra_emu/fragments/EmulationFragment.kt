@@ -91,6 +91,7 @@ class EmulationFragment :
 
     private lateinit var emulationState: EmulationState
     private var perfStatsUpdater: Runnable? = null
+    private var layoutBeforeInGameMenu: Int? = null
 
     private val emulationActivity: EmulationActivity
         get() = (requireActivity() as EmulationActivity)
@@ -165,6 +166,7 @@ class EmulationFragment :
                 requireContext(),
                 requireActivity().windowManager
             )
+        screenAdjustmentUtil.prepareAnimalCrossingOverlayLayout(game.titleId)
         EmulationLifecycleUtil.addPauseResumeHook(onPause)
         EmulationLifecycleUtil.addShutdownHook(onShutdown)
     }
@@ -199,6 +201,11 @@ class EmulationFragment :
             return
         }
         binding.surfaceEmulation.holder.addCallback(this)
+        if (ScreenAdjustmentUtil.isAnimalCrossingNewLeaf(game.titleId)) {
+            binding.surfaceInputOverlay.post {
+                binding.surfaceInputOverlay.configureAnimalCrossingControls()
+            }
+        }
         binding.doneControlConfig.setOnClickListener {
             binding.doneControlConfig.visibility = View.GONE
             binding.surfaceInputOverlay.setIsInEditMode(false)
@@ -226,6 +233,12 @@ class EmulationFragment :
             }
 
             override fun onDrawerOpened(drawerView: View) {
+                if (ScreenAdjustmentUtil.isAnimalCrossingNewLeaf(game.titleId)) {
+                    layoutBeforeInGameMenu = activeSettings.get(IntSetting.SCREEN_LAYOUT)
+                    if (layoutBeforeInGameMenu == ScreenLayout.ANIMAL_CROSSING_OVERLAY.int) {
+                        screenAdjustmentUtil.changeScreenOrientation(ScreenLayout.SINGLE_SCREEN.int)
+                    }
+                }
                 binding.drawerLayout.setDrawerLockMode(DrawerLayout.LOCK_MODE_UNLOCKED)
                 binding.surfaceInputOverlay.isClickable = false
                 binding.surfaceInputOverlay.isFocusable = false
@@ -233,6 +246,14 @@ class EmulationFragment :
             }
 
             override fun onDrawerClosed(drawerView: View) {
+                if (ScreenAdjustmentUtil.isAnimalCrossingNewLeaf(game.titleId) &&
+                    layoutBeforeInGameMenu == ScreenLayout.ANIMAL_CROSSING_OVERLAY.int
+                ) {
+                    screenAdjustmentUtil.changeScreenOrientation(
+                        ScreenLayout.ANIMAL_CROSSING_OVERLAY.int
+                    )
+                }
+                layoutBeforeInGameMenu = null
                 binding.drawerLayout.setDrawerLockMode(EmulationMenuSettings.drawerLockMode)
                 binding.surfaceInputOverlay.isClickable = true
                 binding.surfaceInputOverlay.isFocusable = true

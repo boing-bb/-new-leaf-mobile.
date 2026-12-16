@@ -1,4 +1,5 @@
 name: citra-build
+# Trigger Android build after enabling Actions and registering this branch in the default workflow.
 
 on:
   push:
