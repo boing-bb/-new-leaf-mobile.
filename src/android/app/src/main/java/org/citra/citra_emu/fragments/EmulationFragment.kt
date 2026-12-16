@@ -585,6 +585,7 @@ class EmulationFragment :
         }
         val inventorySlotViews = mutableListOf<TextView>()
 
+        val itemNames = runCatching {
             requireContext().assets.open("new_leaf_item_names.tsv").bufferedReader().useLines { lines ->
                 lines.mapNotNull { line ->
                     val parts = line.split('\t', limit = 2)
