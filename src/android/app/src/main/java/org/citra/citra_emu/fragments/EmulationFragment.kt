@@ -729,7 +729,7 @@ class EmulationFragment :
 
         val toggle = com.google.android.material.button.MaterialButton(requireContext()).apply {
             text = "Mochila"
-            contentDescription = "Abrir prévia visual da mochila"
+            contentDescription = "Abrir mochila experimental do New Leaf"
             tag = "new_leaf_overlay_toggle"
             setOnClickListener {
                 val opening = panel.visibility != View.VISIBLE
