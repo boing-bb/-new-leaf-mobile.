@@ -506,19 +506,22 @@ FramebufferLayout FrameLayoutFromResolutionScale(u32 res_scale, bool is_secondar
             break;
 #ifdef ANDROID
         case Settings::PortraitLayoutOption::AnimalCrossingOverlay:
-            width = (Settings::values.swap_screen.GetValue() ? Core::kScreenBottomWidth
-                                                             : Core::kScreenTopWidth) *
-                    res_scale;
-            height = (Settings::values.swap_screen.GetValue() ? Core::kScreenBottomHeight
-                                                              : Core::kScreenTopHeight) *
-                     res_scale;
+        case Settings::PortraitLayoutOption::PortraitSingleScreen: {
+            const bool swapped = Settings::values.swap_screen.GetValue();
+            width = (swapped ? Core::kScreenBottomWidth : Core::kScreenTopWidth) * res_scale;
+            height = (swapped ? Core::kScreenBottomHeight : Core::kScreenTopHeight) * res_scale;
             if (Settings::values.upright_screen.GetValue()) {
                 std::swap(width, height);
             }
-            layout = AnimalCrossingOverlayFrameLayout(
-                width, height, Settings::values.swap_screen.GetValue(),
-                Settings::values.upright_screen.GetValue());
+            if (layout_option == Settings::PortraitLayoutOption::AnimalCrossingOverlay) {
+                layout = AnimalCrossingOverlayFrameLayout(
+                    width, height, swapped, Settings::values.upright_screen.GetValue());
+            } else {
+                layout = SingleFrameLayout(
+                    width, height, swapped, Settings::values.upright_screen.GetValue());
+            }
             break;
+        }
 #endif
         }
     } else {
