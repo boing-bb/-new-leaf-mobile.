@@ -53,3 +53,25 @@ Build an Android-native inventory overlay for Animal Crossing: New Leaf — Welc
 - Closing the overlay restores normal game touch interaction.
 - No gamepad buttons are intercepted in the mock phase.
 - The build completes and produces an APK before any APK is offered as a test artifact.
+
+## Mobile-first quick-access layout (approved direction)
+
+The preferred presentation is a custom, horizontal bottom sheet that slides upward, rather than reproducing the original dual-screen inventory or copying Pocket Camp's interface.
+
+- The inventory panel opens from the bottom and uses a compact horizontal layout. A starting concept is two rows of eight slots, subject to screen-size and touch-target testing.
+- Keep the panel animation short and responsive. It must not cause avoidable pauses or make ordinary movement feel sluggish.
+- Keep a small minimap persistently visible in a screen corner while the inventory is closed. When the inventory opens, the minimap may shrink, move, or temporarily hide only if needed to avoid overlap.
+- Provide compact, persistent quick-access controls for high-frequency functions (for example, map and other essential menus), rather than forcing the player through nested menus.
+- Dialog choices should be easy to reach and should not unnecessarily cover the playable area.
+- Place controls so they do not obscure the player, important scene content, or movement/touch areas.
+- Use responsive positioning and safe insets across portrait and landscape layouts; do not hard-code a single device size.
+- The bottom-sheet inventory remains a custom app UI. It must eventually be connected to validated game state/actions; mock slots must never be presented as real inventory data.
+
+### Performance and usability acceptance checks
+
+- Opening/closing the panel is responsive and does not stall emulation.
+- The minimap and quick-access controls remain unobtrusive during normal play.
+- The player can move and interact without repeatedly opening large menus.
+- Overlay animations and controls do not steal game input outside their visible/interactive bounds.
+- Test on actual Android hardware for frame pacing, touch latency, and layout before calling the experience smooth.
+
