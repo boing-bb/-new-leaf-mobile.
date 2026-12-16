@@ -29,7 +29,7 @@ jobs:
       - name: Build current 3gxtool (3GX v2)
         run: |
           set -eux
-          git clone --depth 1 --recurse-submodules --shallow-submodules \\
+          git clone --depth 1 --recurse-submodules --shallow-submodules \
             https://gitlab.com/thepixellizeross/3gxtool.git /tmp/3gxtool
           cmake -S /tmp/3gxtool -B /tmp/3gxtool/build -DCMAKE_BUILD_TYPE=Release
           cmake --build /tmp/3gxtool/build --config Release -j"$(nproc)"
@@ -45,7 +45,7 @@ jobs:
         run: |
           set -eux
           test -s Probe/NewLeafProbe.3gx
-          head -c 8 Probe/NewLeafProbe.3gx | grep -q '3GX\\$0002'
+          head -c 8 Probe/NewLeafProbe.3gx | grep -q '3GX\$0002'
           grep -q '0x00198E00' Probe/NewLeafProbe.plgInfo
           file Probe/NewLeafProbe.3gx || true
 
