@@ -52,6 +52,9 @@ enum class LayoutOption : u32 { // Shouldn't these have set numbers to prevent l
 #endif
     HybridScreen,
     CustomLayout,
+#ifdef ANDROID
+    AnimalCrossingOverlay,
+#endif
 };
 
 enum class InputMappingType : u8 { AllControllers, Guid, GuidPort };
