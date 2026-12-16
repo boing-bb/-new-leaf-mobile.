@@ -139,6 +139,7 @@ std::shared_ptr<Network::AnnounceMultiplayerSession> announce_multiplayer_sessio
 
 constexpr u64 NEW_LEAF_WA_US_TITLE_ID = 0x0004000000198E00ULL;
 constexpr u32 NEW_LEAF_CURRENT_PLAYER_POINTER = 0x00AB014C;
+constexpr u32 NEW_LEAF_SAVE_IO_IS_SAVING = 0x00952494;
 constexpr u32 NEW_LEAF_PLAYER_INVENTORY_OFFSET = 0x6BD0;
 constexpr std::size_t NEW_LEAF_INVENTORY_SIZE = 0x50;
 
@@ -184,6 +185,19 @@ void SampleNewLeafInventory(Core::System& system) {
         if (!process || !process->codeset ||
             process->codeset->program_id != NEW_LEAF_WA_US_TITLE_ID) {
             continue;
+        }
+
+        // SvSaveIo::State::isSaving is at 0x00952490 + 0x04. Avoid snapshots during
+        // any save operation, not only the main garden-data write.
+        u8 is_saving{};
+        if (!IsNewLeafMemoryRangeValid(system.Memory(), *process,
+                                       NEW_LEAF_SAVE_IO_IS_SAVING, sizeof(is_saving))) {
+            break;
+        }
+        system.Memory().ReadBlock(*process, NEW_LEAF_SAVE_IO_IS_SAVING, &is_saving,
+                                  sizeof(is_saving));
+        if (is_saving != 0) {
+            break;
         }
 
         u32 player_address{};
