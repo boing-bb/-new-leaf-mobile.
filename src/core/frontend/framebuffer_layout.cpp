@@ -433,7 +433,7 @@ static FramebufferLayout AnimalCrossingOverlayFrameLayout(u32 width, u32 height,
         std::swap(width, height);
     }
 
-    FramebufferLayout res{width, height, !swapped, swapped, {}, {}, !upright};
+    FramebufferLayout res{width, height, true, true, {}, {}, !upright};
     const u32 overlay_width = static_cast<u32>(width / 2.25f);
     const u32 overlay_height = static_cast<u32>(height / 2.25f);
     const u32 margin = std::max(4U, width / 80U);
