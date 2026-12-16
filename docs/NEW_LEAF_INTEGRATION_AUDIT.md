@@ -113,3 +113,19 @@ A read-only review of the public Vapecord ACNL plugin surfaced useful *conceptua
 - The repository declares the PolyForm Noncommercial 1.0.0 license. Its implementation, offsets, structures, and code must not be copied into this distributable app without appropriate permission or a separate licensing basis.
 
 These are research leads only, not validated New Leaf Mobile data. No offsets or code from that plugin were added to this repository. Our implementation must independently verify the Welcome amiibo revision and derive a clean-room data model before enabling real inventory display.
+
+## Follow-up verification: bridge lifecycle constraints (2026-12-16)
+
+The source was re-checked before implementing any native bridge. The following details are confirmed from the current branch:
+
+- `Core::WorkPoint` includes `CpuSlice`, `FrameLimiterWait`, `FrameEnd`, and `PicaBreakpoint`. The API documentation says registered callbacks execute on the emulation thread outside guest execution.
+- `RunCitra()` calls `system.RegisterCoreLoopThreadId()` immediately before its emulation loop. This is the earliest clearly identified Android lifecycle point at which a core-side callback could be registered without crossing threads.
+- The same `RunCitra()` function owns the loop and has a `SCOPE_EXIT` shutdown guard. A future registration must be paired with unregistration on this same thread before core teardown; it must also be safe on every early-return path.
+- `KernelSystem::GetProcessList()` returns a span of shared process references. `Kernel::Process` exposes its title ID as `program_id`. A future sampler should match this field to the New Leaf title ID and must not cache a process reference beyond the callback/lifecycle that validated it.
+- `MemorySystem::ReadBlock(const Kernel::Process&, VAddr, void*, size_t)` reads a process-specific range. `IsValidVirtualAddress(const Kernel::Process&, VAddr)` validates a start address; before any future read, the implementation must also prove the entire requested range is valid, not just its first byte.
+
+### Implementation decision
+
+No native callback or memory read is added in this change. The source confirms a possible synchronized execution point, but it does not identify a valid Welcome amiibo inventory address or data layout. Implementing a sampler before those are independently verified would only create a safe way to read the wrong bytes.
+
+The next implementation gate is therefore evidence for the exact USA Welcome amiibo revision and a clean-room, independently verified inventory structure. Until then, the Android overlay remains explicitly illustrative, and all original game input remains untouched.
