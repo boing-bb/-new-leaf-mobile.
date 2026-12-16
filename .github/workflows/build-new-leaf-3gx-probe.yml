@@ -1,0 +1,57 @@
+name: Build New Leaf 3GX probe
+
+on:
+  push:
+    branches: [feature/mobile-single-screen]
+    paths:
+      - 'Probe/**'
+      - '.github/workflows/build-new-leaf-3gx-probe.yml'
+  pull_request:
+    paths:
+      - 'Probe/**'
+      - '.github/workflows/build-new-leaf-3gx-probe.yml'
+  workflow_dispatch:
+
+jobs:
+  build-probe:
+    runs-on: ubuntu-latest
+    container: devkitpro/devkitarm:latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install build dependencies
+        run: |
+          set -eux
+          apt-get update
+          apt-get install -y --no-install-recommends cmake g++ make git ca-certificates
+
+      - name: Build current 3gxtool (3GX v2)
+        run: |
+          set -eux
+          git clone --depth 1 --recurse-submodules --shallow-submodules \\
+            https://gitlab.com/thepixellizeross/3gxtool.git /tmp/3gxtool
+          cmake -S /tmp/3gxtool -B /tmp/3gxtool/build -DCMAKE_BUILD_TYPE=Release
+          cmake --build /tmp/3gxtool/build --config Release -j"$(nproc)"
+          TOOL="$(find /tmp/3gxtool/build -name 3gxtool -type f -perm -u+x | head -n1)"
+          test -n "$TOOL"
+          install -m755 "$TOOL" /opt/devkitpro/tools/bin/3gxtool
+          3gxtool | head -n 3
+
+      - name: Build title-specific probe
+        run: make -C Probe
+
+      - name: Verify 3GX container and target metadata
+        run: |
+          set -eux
+          test -s Probe/NewLeafProbe.3gx
+          head -c 8 Probe/NewLeafProbe.3gx | grep -q '3GX\\$0002'
+          grep -q '0x00198E00' Probe/NewLeafProbe.plgInfo
+          file Probe/NewLeafProbe.3gx || true
+
+      - name: Upload probe artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: new-leaf-welcome-amiibo-usa-3gx-probe
+          path: Probe/NewLeafProbe.3gx
+          if-no-files-found: error
