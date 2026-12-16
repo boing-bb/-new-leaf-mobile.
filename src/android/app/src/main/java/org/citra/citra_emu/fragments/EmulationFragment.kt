@@ -578,18 +578,13 @@ class EmulationFragment :
         panelContent.addView(header)
 
         val inventoryStatus = TextView(requireContext()).apply {
-            text = "Aguardando leitura válida — os emojis abaixo são ilustrativos."
+            text = "Leitura real ainda não habilitada para esta edição."
             textSize = 10f
             setTextColor(android.graphics.Color.rgb(100, 94, 78))
             setPadding(dp(2), dp(2), dp(2), dp(4))
         }
         val inventorySlotViews = mutableListOf<TextView>()
 
-        val demoItems = listOf(
-            "🍃", "🪵", "🐚", "🌷", "🍎", "🎁", "🐟", "🪲",
-            "🪨", "🌱", "🍐", "🧺", "🪵", "🌼", "🐚", "⭐"
-        )
-        val itemNames = runCatching {
             requireContext().assets.open("new_leaf_item_names.tsv").bufferedReader().useLines { lines ->
                 lines.mapNotNull { line ->
                     val parts = line.split('\t', limit = 2)
@@ -645,12 +640,11 @@ class EmulationFragment :
                 gravity = Gravity.CENTER
             }
             repeat(8) { columnIndex ->
-                val item = demoItems[rowIndex * 8 + columnIndex]
                 val slot = TextView(requireContext()).apply {
-                    text = item
+                    text = "—"
                     textSize = 19f
                     gravity = Gravity.CENTER
-                    contentDescription = "Espaço demonstrativo ${rowIndex * 8 + columnIndex + 1}"
+                    contentDescription = "Espaço ${rowIndex * 8 + columnIndex + 1}; aguardando leitura real"
                     background = android.graphics.drawable.GradientDrawable().apply {
                         setColor(android.graphics.Color.rgb(241, 226, 200))
                         cornerRadius = dp(8).toFloat()
@@ -797,12 +791,12 @@ class EmulationFragment :
                         "Mochila experimental · nomes de itens · somente leitura."
                 } else {
                     inventorySlotViews.forEachIndexed { index, slot ->
-                        slot.text = demoItems[index]
+                        slot.text = "—"
                         slot.textSize = 19f
-                        slot.contentDescription = "Espaço demonstrativo ${index + 1}"
+                        slot.contentDescription = "Espaço ${index + 1}; inventário real ainda não conectado"
                     }
                     inventoryStatus.text =
-                        "Aguardando leitura válida — os emojis são apenas ilustrativos."
+                        "Leitura desativada: a edição independente ainda não foi validada."
                 }
                 perfStatsUpdateHandler.postDelayed(this, 250)
             }
