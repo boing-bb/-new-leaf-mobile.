@@ -27,11 +27,12 @@ jobs:
         with:
           submodules: recursive
 
-      - name: Set up Java 17
+      - name: Set up Java 17 and Gradle cache
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
+          cache: gradle
 
       - name: Install build tools
         run: |
