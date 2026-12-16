@@ -178,7 +178,7 @@ class ScreenAdjustmentUtil(private val context: Context, private val windowManag
             0x0004000000086200L, // New Leaf - Japan
             0x0004000000198E00L, // Welcome amiibo - North America
             0x0004000000198F00L, // Welcome amiibo - Europe/Australia
-            0x0004000000198D00L  // Welcome amiibo - Japan
+            0x0004000000198D00L // Welcome amiibo - Japan
         )
 
         fun isAnimalCrossingNewLeaf(titleId: Long): Boolean =
