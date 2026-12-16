@@ -44,3 +44,17 @@ The latest Android vanilla Actions job failed before compiling project C++/Kotli
 - The PLG_LDR implementation in this fork scans the SDMC path `luma/plugins/<16-digit-title-id>/*.3gx`, then falls back to `luma/plugins/default.3gx`. A title-specific directory is safer than a default plugin because it prevents accidental loading into unrelated games.
 - The public Miku-ACNL3gx README explicitly reports Japanese as fully compatible and English and Chinese as incompatible. Therefore it is **not** a suitable drop-in plugin for the user's English-language game. Its MIT license and build layout are useful references only; its game-specific code must not be assumed to work on English/Welcome amiibo.
 - Next technical task is to select an English Welcome amiibo target revision and build a tiny 3GX probe for that exact title ID. Only after the emulator logs confirm that probe loaded should we attempt any inventory hooks. The probe must not patch gameplay memory or alter game behavior.
+
+## Chosen first target: user's ROM
+
+- The user's supplied game is the USA-region **Welcome amiibo** edition (`Animal Crossing - New Leaf.3ds`). The existing title ID table identifies it as `0004000000198E00` (USA Welcome amiibo).
+- Vapecord's public README explicitly says its plugin supports every game region. Its source maps USA Welcome amiibo to a distinct `USAWA` address profile and exposes inventory state helpers such as `Inventory::Opened()`, `GetSelectedSlot()`, and a menu-type enum. This gives us a strong reverse-engineering reference for the exact edition in question.
+- Vapecord is under PolyForm Noncommercial 1.0.0. We can study it for a personal noncommercial prototype, but we will not copy its code into a distributable APK without a clear license review. The plugin's documented all-region support is evidence of a compatible reference, not proof that it already works in Azahar Android.
+- Miku-ACNL3gx is ruled out as a drop-in test plugin: its README says English is incompatible and its entry point explicitly exits unless the running title ID is the Japanese base New Leaf ID. Its MIT-licensed build setup may still inform a clean-room probe.
+
+## Probe acceptance criteria
+
+- Build a minimal 3GX for title ID `0004000000198E00` that performs no gameplay writes and no fixed-address hooks.
+- Place it under `sdmc/luma/plugins/0004000000198E00/` and enable the existing Android System > Plugin Loader setting.
+- Confirm a plugin-loaded marker in emulator logs or a harmless on-screen notification. If it does not load, investigate Android SDMC path and loader compatibility before implementing any game-state code.
+- Only after the probe succeeds, add a read-only inventory-open/selected-slot detector using a version-checked USA Welcome amiibo profile.
