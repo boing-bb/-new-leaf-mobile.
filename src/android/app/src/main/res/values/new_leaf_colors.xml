@@ -14,6 +14,7 @@
     <color name="new_leaf_tertiaryContainer">#D2E9E2</color>
     <color name="new_leaf_onTertiaryContainer">#12332C</color>
     <color name="new_leaf_cream">#F7F2E5</color>
+    <color name="new_leaf_background">#F7F2E5</color>
     <color name="new_leaf_onBackground">#24271F</color>
     <color name="new_leaf_surface">#F7F2E5</color>
     <color name="new_leaf_onSurface">#24271F</color>
