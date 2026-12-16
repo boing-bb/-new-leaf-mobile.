@@ -178,3 +178,24 @@ Before enabling live data, independently verify the exact USA 1.5 executable map
 - `include/Bs/dBsMenuItemSelect.h` and `src/Bs/dBsMenuItemSelect.cpp` — menu-open state and selected-slot context.
 - `include/Bs/dBsMenuMgr.h` — selected slot and pocket masks.
 
+## Follow-up discovery: live current-player pointer (2026-12-16)
+
+The USA Welcome amiibo 1.5 clean-room decompilation was inspected beyond the inventory member layout. It identifies a concrete global used by the game's own save API:
+
+- `src/Sv/dSvApi.cpp` defines `g_pSvCurrentPlayer` at game address `0x00AB014C`.
+- `include/Sv/dSvApi.h` declares that global as `SvPlayer* g_pSvCurrentPlayer` and documents it as the local console player pointer (NULL until the save code sets it).
+- `SvGetCurrentPlayer()` at `0x002FBA40` returns NULL while main-save I/O is active; otherwise it returns `g_pSvCurrentPlayer`.
+- The README specifies the USA 1.5 code.bin data segment as `0x00946000` onward. The global address `0x00AB014C` lies inside that data segment, so it is a plausible process virtual address for the matching executable.
+- Combining this with the independently documented player-relative inventory member at `0x6BD0`, the candidate read-only chain is: read the 32-bit pointer at `0x00AB014C`; reject null or invalid pointers; then read exactly `0x50` bytes at `playerPointer + 0x6BD0`. The first `0x40` bytes are the 16 four-byte pocket entries and the next `0x10` bytes are appearance metadata.
+
+### What this does and does not establish
+
+This is a materially stronger route than scanning memory for a guessed player structure: the pointer is the exact global used by the game's own accessor, and the inventory offset is a member offset in the same USA 1.5 decompilation. It is still a candidate runtime mapping, not yet a tested Azahar read. The exact game dump has not been compared in this session, and the process-specific mapping must be checked in Azahar before enabling the sampler.
+
+### Next implementation gate
+
+- Select the process by the expected USA Welcome amiibo title ID, then validate the complete global-pointer read and the complete inventory range with process-specific memory checks.
+- Perform both reads only from the synchronized emulation-thread callback, never from the Android UI thread.
+- Treat a null player pointer, active save I/O, invalid pointer, invalid range, or title mismatch as “inventory unavailable”; never fall back to stale data.
+- Publish an immutable read-only snapshot. Do not write guest memory or intercept game controls.
+- Validate item IDs and appearance bytes against in-game observations before displaying them as authoritative. The separate menu-open flag and menu context remain a later task.
