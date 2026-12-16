@@ -199,3 +199,17 @@ This is a materially stronger route than scanning memory for a guessed player st
 - Treat a null player pointer, active save I/O, invalid pointer, invalid range, or title mismatch as “inventory unavailable”; never fall back to stale data.
 - Publish an immutable read-only snapshot. Do not write guest memory or intercept game controls.
 - Validate item IDs and appearance bytes against in-game observations before displaying them as authoritative. The separate menu-open flag and menu context remain a later task.
+
+## Read-only inventory sampler added (2026-12-16)
+
+A first native bridge implementation has now been added on the identity-controls feature branch:
+
+- Registers a `Core::WorkPoint::FrameEnd` callback only when the loaded program ID is the USA Welcome amiibo title ID `0x0004000000198E00`.
+- Samples once every four frames on the emulation thread; Android never calls the guest-memory APIs.
+- Finds the matching process by `codeset->program_id`, validates the complete pointer-global and inventory ranges page by page, reads the 32-bit `g_pSvCurrentPlayer` pointer at `0x00AB014C`, then reads the `0x50)-byte inventory member at player-relative `0x6BD0`.
+- Publishes only a mutex-protected byte snapshot through `NativeLibrary.getNewLeafInventorySnapshot()`. It returns an empty byte array when no valid snapshot is available.
+- Unregisters the callback before core shutdown and clears the snapshot on shutdown. It performs no guest-memory writes and does not intercept controls.
+
+### Current limitations and validation status
+
+This is an experimental read-only transport, not yet a user-facing real inventory. It has not been compiled or run on a device. The exact user's game executable has not been compared against the decompilation target. The UI still displays clearly labelled illustrative slots; the new JNI snapshot is not yet decoded into item names/icons or connected to those slots. Save-I/O/menu-context handling and behavioral comparison against known in-game inventory contents remain required before calling the data authoritative.
