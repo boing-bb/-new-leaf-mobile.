@@ -217,3 +217,7 @@ This is an experimental read-only transport, not yet a user-facing real inventor
 ### Android-side snapshot display hook
 
 The New Leaf-only overlay now polls the JNI snapshot on the Android UI thread (250 ms interval) and, when exactly 0x50 bytes are available, displays each pocket's raw 16-bit item ID in hexadecimal and its appearance byte in the slot accessibility description. When no valid snapshot is published, the grid reverts to the explicitly illustrative emoji placeholders. The polling runnable is removed in `onDestroyView`. This is a diagnostic display only: item IDs are not yet translated to localized names or icons, and the UI labels the live path as experimental.
+
+### Save-I/O guard added
+
+A further source check located `SvSaveIo::State` at `0x00952490`; its `isSaving` byte is at offset `0x04` (`0x00952494`). The sampler now validates and reads this byte first and skips the inventory snapshot whenever any save operation is active. This is deliberately more conservative than checking only the main garden-data write. The source definitions are in the USA 1.5 decompilation's `include/Sv/dSvSaveIo.h` and `src/Sv/dSvSaveIo.cpp`. Runtime behavior remains uncompiled and untested.
