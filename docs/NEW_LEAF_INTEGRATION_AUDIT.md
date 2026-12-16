@@ -213,3 +213,7 @@ A first native bridge implementation has now been added on the identity-controls
 ### Current limitations and validation status
 
 This is an experimental read-only transport, not yet a user-facing real inventory. It has not been compiled or run on a device. The exact user's game executable has not been compared against the decompilation target. The UI still displays clearly labelled illustrative slots; the new JNI snapshot is not yet decoded into item names/icons or connected to those slots. Save-I/O/menu-context handling and behavioral comparison against known in-game inventory contents remain required before calling the data authoritative.
+
+### Android-side snapshot display hook
+
+The New Leaf-only overlay now polls the JNI snapshot on the Android UI thread (250 ms interval) and, when exactly 0x50 bytes are available, displays each pocket's raw 16-bit item ID in hexadecimal and its appearance byte in the slot accessibility description. When no valid snapshot is published, the grid reverts to the explicitly illustrative emoji placeholders. The polling runnable is removed in `onDestroyView`. This is a diagnostic display only: item IDs are not yet translated to localized names or icons, and the UI labels the live path as experimental.
