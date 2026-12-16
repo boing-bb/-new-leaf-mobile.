@@ -78,27 +78,27 @@ class ScreenAdjustmentUtil(private val context: Context, private val windowManag
         NativeLibrary.updateFramebuffer(NativeLibrary.isPortraitMode())
     }
 
-    // AI-assisted, title-specific behavior: hide the lower screen while New Leaf pockets are open.
+    // Toggle the lower 3DS display as an overlay on top of the main screen while New Leaf's pocket UI is open.
     fun toggleAnimalCrossingInventoryLayout() {
         if (!isAnimalCrossingNewLeaf(NativeLibrary.getRunningTitleId())) {
             return
         }
 
         val currentLayout = CitraSettings.activeSettings.get(IntSetting.SCREEN_LAYOUT)
-        val nextLayout = if (currentLayout == ScreenLayout.SINGLE_SCREEN.int) {
-            ScreenLayout.HYBRID_SCREEN.int
-        } else {
+        val nextLayout = if (currentLayout == ScreenLayout.ANIMAL_CROSSING_OVERLAY.int) {
             ScreenLayout.SINGLE_SCREEN.int
+        } else {
+            ScreenLayout.ANIMAL_CROSSING_OVERLAY.int
         }
         changeScreenOrientation(nextLayout)
     }
 
-    // AI-assisted: initialize New Leaf in the integrated two-screen layout before emulation starts.
+    // Start New Leaf with only the main display; the lower display is composited over it on demand.
     fun prepareAnimalCrossingHybridLayout(titleId: Long) {
         if (isAnimalCrossingNewLeaf(titleId)) {
             CitraSettings.activeSettings.setByCurrentState(
                 IntSetting.SCREEN_LAYOUT,
-                ScreenLayout.HYBRID_SCREEN.int
+                ScreenLayout.SINGLE_SCREEN.int
             )
             SettingsFile.saveSetting(IntSetting.SCREEN_LAYOUT, CitraSettings.activeSettings)
         }
