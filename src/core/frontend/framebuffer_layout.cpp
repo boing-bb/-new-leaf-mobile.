@@ -434,8 +434,11 @@ static FramebufferLayout AnimalCrossingOverlayFrameLayout(u32 width, u32 height,
     }
 
     FramebufferLayout res{width, height, true, true, {}, {}, !upright};
-    const u32 overlay_width = static_cast<u32>(width / 2.25f);
-    const u32 overlay_height = static_cast<u32>(height / 2.25f);
+    // Keep the lower display large enough for touch controls and inventory text.
+    const u32 overlay_width = static_cast<u32>(
+        width * (static_cast<float>(Core::kScreenBottomWidth) / Core::kScreenTopWidth) * 0.82f);
+    const u32 overlay_height = static_cast<u32>(
+        height * (static_cast<float>(Core::kScreenBottomHeight) / Core::kScreenTopHeight) * 0.82f);
     const u32 margin = std::max(4U, width / 80U);
 
     const Common::Rectangle<u32> main_screen{0, 0, width, height};
