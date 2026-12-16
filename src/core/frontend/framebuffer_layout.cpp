@@ -435,10 +435,16 @@ static FramebufferLayout AnimalCrossingOverlayFrameLayout(u32 width, u32 height,
 
     FramebufferLayout res{width, height, true, true, {}, {}, !upright};
     // Keep the lower display large enough for touch controls and inventory text.
-    const u32 overlay_width = static_cast<u32>(
-        width * (static_cast<float>(Core::kScreenBottomWidth) / Core::kScreenTopWidth) * 0.82f);
-    const u32 overlay_height = static_cast<u32>(
-        height * (static_cast<float>(Core::kScreenBottomHeight) / Core::kScreenTopHeight) * 0.82f);
+    const u32 main_native_width = swapped ? Core::kScreenBottomWidth : Core::kScreenTopWidth;
+    const u32 main_native_height = swapped ? Core::kScreenBottomHeight : Core::kScreenTopHeight;
+    const u32 overlay_native_width = swapped ? Core::kScreenTopWidth : Core::kScreenBottomWidth;
+    const u32 overlay_native_height = swapped ? Core::kScreenTopHeight : Core::kScreenBottomHeight;
+    const float overlay_width_ratio =
+        std::min(0.82f, static_cast<float>(overlay_native_width) / main_native_width * 0.82f);
+    const float overlay_height_ratio =
+        std::min(0.82f, static_cast<float>(overlay_native_height) / main_native_height * 0.82f);
+    const u32 overlay_width = static_cast<u32>(width * overlay_width_ratio);
+    const u32 overlay_height = static_cast<u32>(height * overlay_height_ratio);
     const u32 margin = std::max(4U, width / 80U);
 
     const Common::Rectangle<u32> main_screen{0, 0, width, height};
