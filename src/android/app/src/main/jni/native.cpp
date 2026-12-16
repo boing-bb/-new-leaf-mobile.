@@ -208,7 +208,7 @@ void SampleNewLeafInventory(Core::System& system) {
         system.Memory().ReadBlock(*process, NEW_LEAF_CURRENT_PLAYER_POINTER,
                                   &player_address, sizeof(player_address));
 
-        if (player_address == 0 ||
+        if (player_address == 0 || (player_address & 0x3) != 0 ||
             player_address > std::numeric_limits<u32>::max() - NEW_LEAF_PLAYER_INVENTORY_OFFSET) {
             break;
         }
@@ -221,6 +221,28 @@ void SampleNewLeafInventory(Core::System& system) {
 
         system.Memory().ReadBlock(*process, inventory_address, next.bytes.data(),
                                   next.bytes.size());
+
+        // Reject snapshots that do not resemble the documented 16-pocket structure.
+        // SvFgName stores a 15-bit item name in the low halfword; bit 15 is a name flag.
+        bool valid_inventory = true;
+        for (std::size_t slot = 0; slot < 0x10; ++slot) {
+            const std::size_t item_offset = slot * sizeof(u32);
+            const u16 raw_name = static_cast<u16>(next.bytes[item_offset]) |
+                                 (static_cast<u16>(next.bytes[item_offset + 1]) << 8);
+            const u16 item_name = raw_name & 0x7FFF;
+            const u8 appearance = next.bytes[0x40 + slot];
+            const bool is_empty = item_name == 0x7FFE;
+            const bool is_field_item = item_name >= 0x0001 && item_name <= 0x00FD;
+            const bool is_usual_item = item_name >= 0x2000 && item_name <= 0x372A;
+            if ((!is_empty && !is_field_item && !is_usual_item) || appearance > 3) {
+                valid_inventory = false;
+                break;
+            }
+        }
+        if (!valid_inventory) {
+            break;
+        }
+
         next.available = true;
         break;
     }
