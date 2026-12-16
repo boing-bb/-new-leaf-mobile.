@@ -166,7 +166,7 @@ class EmulationFragment :
                 requireContext(),
                 requireActivity().windowManager
             )
-        screenAdjustmentUtil.prepareAnimalCrossingHybridLayout(game.titleId)
+        screenAdjustmentUtil.prepareAnimalCrossingOverlayLayout(game.titleId)
         EmulationLifecycleUtil.addPauseResumeHook(onPause)
         EmulationLifecycleUtil.addShutdownHook(onShutdown)
     }
@@ -247,7 +247,7 @@ class EmulationFragment :
 
             override fun onDrawerClosed(drawerView: View) {
                 if (ScreenAdjustmentUtil.isAnimalCrossingNewLeaf(game.titleId) &&
-                    layoutBeforeInGameMenu == ScreenLayout.HYBRID_SCREEN.int
+                    layoutBeforeInGameMenu == ScreenLayout.ANIMAL_CROSSING_OVERLAY.int
                 ) {
                     screenAdjustmentUtil.changeScreenOrientation(ScreenLayout.ANIMAL_CROSSING_OVERLAY.int)
                 }
