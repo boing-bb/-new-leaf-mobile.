@@ -94,7 +94,7 @@ class ScreenAdjustmentUtil(private val context: Context, private val windowManag
     }
 
     // Start New Leaf with only the main display; the lower display is composited over it on demand.
-    fun prepareAnimalCrossingHybridLayout(titleId: Long) {
+    fun prepareAnimalCrossingOverlayLayout(titleId: Long) {
         if (isAnimalCrossingNewLeaf(titleId)) {
             CitraSettings.activeSettings.setByCurrentState(
                 IntSetting.SCREEN_LAYOUT,
