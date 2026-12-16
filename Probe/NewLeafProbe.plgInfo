@@ -1,0 +1,21 @@
+Author: New Leaf Mobile Project
+
+Version:
+    Major: 0
+    Minor: 1
+    Revision: 0
+
+Targets:
+    - 0x00198E00
+
+Title: New Leaf Android Loader Probe
+
+Summary: Harmless plugin-loader test for Animal Crossing: New Leaf Welcome amiibo (North America).
+
+Description: |
+  This probe only verifies that Azahar's 3GX loader can start a title-specific plugin.
+  It displays a confirmation message and does not read or modify game memory.
+
+Compatibility: Any
+MemorySize: 2MiB
+UsePrivateMemory: false
