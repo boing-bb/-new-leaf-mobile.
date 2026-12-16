@@ -170,7 +170,6 @@ class ScreenAdjustmentUtil(private val context: Context, private val windowManag
         NativeLibrary.reloadSettings()
         NativeLibrary.updateFramebuffer(NativeLibrary.isPortraitMode())
     }
-    
     companion object {
         // New Leaf and Welcome amiibo title IDs for North America, Europe/Australia, and Japan.
         private val animalCrossingNewLeafTitleIds = setOf(
