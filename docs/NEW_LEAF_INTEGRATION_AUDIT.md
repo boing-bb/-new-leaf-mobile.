@@ -235,3 +235,14 @@ The native sampler now also requires a 4-byte-aligned player pointer and validat
 - If any slot fails validation, the entire snapshot is withheld rather than displaying a partially plausible inventory.
 
 The Android app now bundles `src/android/app/src/main/assets/new_leaf_item_names.tsv`, generated from the decompilation's item-name list for the usual-item range. The overlay masks the name flag, translates common fruit and tool names into Portuguese, and resolves the remaining known IDs to their source item names. Unknown IDs remain visibly marked as IDs rather than guessed names. This is still a diagnostic read-only display; it does not yet render official game icons or implement item actions.
+
+### Static consistency pass after item-name integration (2026-12-16)
+
+A source-level consistency pass was performed against the saved branch:
+- The bundled lookup contains 5,918 rows, spanning `0x2000..0x372A`, with no duplicate IDs.
+- The native and Kotlin declarations for `getNewLeafInventorySnapshot()` are both present.
+- The title-ID gate, save-I/O guard, player-pointer alignment check, 16-slot structure validation, callback unregistration, and Android polling cleanup are all present.
+- The Android fragment consumes the bundled TSV, masks the documented name flag, and falls back to a visible raw ID for any unrecognized entry.
+- A third-party notice records the lookup table's CC0 1.0 source.
+
+This is a static source check only. No Gradle/CMake build, emulator run, device test, or live-game comparison has been performed. The native sampler must not be treated as confirmed working until those tests pass.
