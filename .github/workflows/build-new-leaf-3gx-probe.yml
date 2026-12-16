@@ -25,6 +25,7 @@ jobs:
           set -eux
           apt-get update
           apt-get install -y --no-install-recommends cmake g++ make git ca-certificates
+          dkp-pacman -S --noconfirm 3ds-dev
 
       - name: Build current 3gxtool (3GX v2)
         run: |
