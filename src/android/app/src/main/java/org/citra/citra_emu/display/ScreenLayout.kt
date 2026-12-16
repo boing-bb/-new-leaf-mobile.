@@ -39,7 +39,8 @@ enum class PortraitScreenLayout(val int: Int) {
     TOP_FULL_WIDTH(0),
     CUSTOM_PORTRAIT_LAYOUT(1),
     ORIGINAL(2),
-    ANIMAL_CROSSING_OVERLAY(3);
+    ANIMAL_CROSSING_OVERLAY(3),
+    SINGLE_SCREEN(4);
 
     companion object {
         fun from(int: Int): PortraitScreenLayout =
