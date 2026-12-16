@@ -201,7 +201,7 @@ class EmulationFragment :
             return
         }
         binding.surfaceEmulation.holder.addCallback(this)
-        if (game.titleId == 0x0004000000086300L) {
+        if (ScreenAdjustmentUtil.isAnimalCrossingNewLeaf(game.titleId)) {
             binding.surfaceInputOverlay.post {
                 binding.surfaceInputOverlay.configureAnimalCrossingControls()
             }
@@ -233,7 +233,7 @@ class EmulationFragment :
             }
 
             override fun onDrawerOpened(drawerView: View) {
-                if (game.titleId == 0x0004000000086300L) {
+                if (ScreenAdjustmentUtil.isAnimalCrossingNewLeaf(game.titleId)) {
                     layoutBeforeInGameMenu = activeSettings.get(IntSetting.SCREEN_LAYOUT)
                     if (layoutBeforeInGameMenu == ScreenLayout.HYBRID_SCREEN.int) {
                         screenAdjustmentUtil.changeScreenOrientation(ScreenLayout.SINGLE_SCREEN.int)
@@ -246,7 +246,7 @@ class EmulationFragment :
             }
 
             override fun onDrawerClosed(drawerView: View) {
-                if (game.titleId == 0x0004000000086300L &&
+                if (ScreenAdjustmentUtil.isAnimalCrossingNewLeaf(game.titleId) &&
                     layoutBeforeInGameMenu == ScreenLayout.HYBRID_SCREEN.int
                 ) {
                     screenAdjustmentUtil.changeScreenOrientation(ScreenLayout.HYBRID_SCREEN.int)
