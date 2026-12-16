@@ -2,7 +2,7 @@
 <resources>
 
     <style name="Theme.Citra.Splash.Main" parent="Theme.SplashScreen">
-        <item name="windowSplashScreenBackground">@color/citra_surface_blue</item>
+        <item name="windowSplashScreenBackground">@color/new_leaf_cream</item>
         <item name="windowSplashScreenAnimatedIcon">@drawable/ic_citra</item>
         <item name="postSplashScreenTheme">@style/Theme.Citra.Blue</item>
     </style>
@@ -20,29 +20,29 @@
     </style>
 
     <style name="Theme.Citra.Blue" parent="Theme.Citra">
-        <!-- Blue theme colors -->
-        <item name="colorPrimary">@color/citra_primary_blue</item>
-        <item name="colorOnPrimary">@color/citra_onPrimary_blue</item>
-        <item name="colorPrimaryContainer">@color/citra_primaryContainer_blue</item>
-        <item name="colorOnPrimaryContainer">@color/citra_onPrimaryContainer_blue</item>
-        <item name="colorSecondary">@color/citra_secondary_blue</item>
-        <item name="colorOnSecondary">@color/citra_onSecondary_blue</item>
-        <item name="colorSecondaryContainer">@color/citra_secondaryContainer_blue</item>
-        <item name="colorOnSecondaryContainer">@color/citra_onSecondaryContainer_blue</item>
-        <item name="colorTertiary">@color/citra_tertiary_blue</item>
-        <item name="colorOnTertiary">@color/citra_onTertiary_blue</item>
-        <item name="colorTertiaryContainer">@color/citra_tertiaryContainer_blue</item>
-        <item name="colorOnTertiaryContainer">@color/citra_onTertiaryContainer_blue</item>
-        <item name="android:colorBackground">@color/citra_background_blue</item>
-        <item name="colorOnBackground">@color/citra_onBackground_blue</item>
-        <item name="colorSurface">@color/citra_surface_blue</item>
-        <item name="colorOnSurface">@color/citra_onSurface_blue</item>
-        <item name="colorSurfaceVariant">@color/citra_surfaceVariant_blue</item>
-        <item name="colorOnSurfaceVariant">@color/citra_onSurfaceVariant_blue</item>
-        <item name="colorOutline">@color/citra_outline_blue</item>
-        <item name="colorOnSurfaceInverse">@color/citra_inverseOnSurface_blue</item>
-        <item name="colorSurfaceInverse">@color/citra_inverseSurface_blue</item>
-        <item name="colorPrimaryInverse">@color/citra_inversePrimary_blue</item>
+        <!-- New Leaf Mobile palette: leaf green, warm cream, and soft wood -->
+        <item name="colorPrimary">@color/new_leaf_primary</item>
+        <item name="colorOnPrimary">@color/new_leaf_onPrimary</item>
+        <item name="colorPrimaryContainer">@color/new_leaf_primaryContainer</item>
+        <item name="colorOnPrimaryContainer">@color/new_leaf_onPrimaryContainer</item>
+        <item name="colorSecondary">@color/new_leaf_secondary</item>
+        <item name="colorOnSecondary">@color/new_leaf_onSecondary</item>
+        <item name="colorSecondaryContainer">@color/new_leaf_secondaryContainer</item>
+        <item name="colorOnSecondaryContainer">@color/new_leaf_onSecondaryContainer</item>
+        <item name="colorTertiary">@color/new_leaf_tertiary</item>
+        <item name="colorOnTertiary">@color/new_leaf_onTertiary</item>
+        <item name="colorTertiaryContainer">@color/new_leaf_tertiaryContainer</item>
+        <item name="colorOnTertiaryContainer">@color/new_leaf_onTertiaryContainer</item>
+        <item name="android:colorBackground">@color/new_leaf_background</item>
+        <item name="colorOnBackground">@color/new_leaf_onBackground</item>
+        <item name="colorSurface">@color/new_leaf_surface</item>
+        <item name="colorOnSurface">@color/new_leaf_onSurface</item>
+        <item name="colorSurfaceVariant">@color/new_leaf_surfaceVariant</item>
+        <item name="colorOnSurfaceVariant">@color/new_leaf_onSurfaceVariant</item>
+        <item name="colorOutline">@color/new_leaf_outline</item>
+        <item name="colorOnSurfaceInverse">@color/new_leaf_inverseOnSurface</item>
+        <item name="colorSurfaceInverse">@color/new_leaf_inverseSurface</item>
+        <item name="colorPrimaryInverse">@color/new_leaf_inversePrimary</item>
     </style>
 
     <style name="Theme.Citra.Red" parent="Theme.Citra">
