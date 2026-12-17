@@ -203,6 +203,10 @@ class EmulationFragment :
         }
         binding.surfaceEmulation.holder.addCallback(this)
         if (ScreenAdjustmentUtil.isAnimalCrossingNewLeaf(game.titleId)) {
+            binding.toggleSecondaryScreen.visibility = View.VISIBLE
+            binding.toggleSecondaryScreen.setOnClickListener {
+                screenAdjustmentUtil.toggleAnimalCrossingInventoryLayout()
+            }
             binding.surfaceInputOverlay.post {
                 binding.surfaceInputOverlay.configureAnimalCrossingControls()
             }
