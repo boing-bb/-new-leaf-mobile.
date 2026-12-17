@@ -34,6 +34,24 @@
             android:focusableInTouchMode="true"
             android:visibility="invisible" />
 
+        <!-- Dedicated New Leaf control: does not consume any 3DS game button. -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/toggle_secondary_screen"
+            style="@style/Widget.Material3.Button.ElevatedButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="top|end"
+            android:layout_marginTop="12dp"
+            android:layout_marginEnd="12dp"
+            android:contentDescription="@string/new_leaf_screen_toggle_description"
+            android:text="@string/new_leaf_screen_toggle"
+            android:textColor="?attr/colorOnPrimary"
+            android:visibility="gone"
+            app:backgroundTint="?attr/colorPrimary"
+            app:cornerRadius="18dp"
+            app:icon="@drawable/ic_newleaf_screen"
+            app:iconTint="?attr/colorOnPrimary" />
+
         <Button
             android:id="@+id/done_control_config"
             style="@style/Widget.Material3.Button.ElevatedButton"
