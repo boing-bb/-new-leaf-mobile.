@@ -8,6 +8,7 @@ on:
       - integration/new-leaf-mobile-unified
       - feature/new-leaf-visual-identity
       - feature/new-leaf-dual-screen-controls
+      - feature/new-leaf-single-screen-minimap
     paths:
       - 'src/android/**'
       - 'src/common/**'
