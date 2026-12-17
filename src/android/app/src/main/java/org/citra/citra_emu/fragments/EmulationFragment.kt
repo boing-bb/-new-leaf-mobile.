@@ -212,8 +212,8 @@ class EmulationFragment :
                 binding.newLeafScreenToggle.text =
                     if (lowerScreenExpanded) "MINIMIZAR" else "TELAS"
                 binding.newLeafScreenToggle.contentDescription =
-                    if (lowerScreenExpanded) "Reduzir o minimapa e manter a tela principal"
-                    else "Ampliar o minimapa sem sair da tela principal"
+                    if (lowerScreenExpanded) "Minimizar a tela inferior e manter o jogo visível"
+                    else "Expandir a tela inferior sobre o jogo, sem abrir outra tela"
             }
             binding.surfaceInputOverlay.post {
                 binding.surfaceInputOverlay.configureAnimalCrossingControls()
