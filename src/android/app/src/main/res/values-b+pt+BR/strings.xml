@@ -8,9 +8,9 @@
 
     <!-- Home Strings -->
     <string name="grid_menu_core_settings">Configurações</string>
-    <string name="home_options">Opções</string>
-    <string name="home_search">Procurar</string>
-    <string name="home_games">Aplicativos</string>
+    <string name="home_options">Ajustes</string>
+    <string name="home_search">Explorar</string>
+    <string name="home_games">Biblioteca</string>
     <string name="settings_description">Definir as configurações do emulador</string>
     <string name="install_game_content">Instalar arquivo CIA</string>
     <string name="install_game_content_description">Instalar aplicativos, atualizações ou DLC</string>
