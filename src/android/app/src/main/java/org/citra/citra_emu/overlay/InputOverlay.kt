@@ -494,8 +494,8 @@ class InputOverlay(context: Context?, attrs: AttributeSet?) :
             overlayButtons.add(
                 initializeOverlayButton(
                     context,
-                    R.drawable.button_l,
-                    R.drawable.button_l_pressed,
+                    R.drawable.new_leaf_l,
+                    R.drawable.new_leaf_l_pressed,
                     NativeLibrary.ButtonType.TRIGGER_L,
                     orientation
                 )
@@ -505,8 +505,8 @@ class InputOverlay(context: Context?, attrs: AttributeSet?) :
             overlayButtons.add(
                 initializeOverlayButton(
                     context,
-                    R.drawable.button_r,
-                    R.drawable.button_r_pressed,
+                    R.drawable.new_leaf_r,
+                    R.drawable.new_leaf_r_pressed,
                     NativeLibrary.ButtonType.TRIGGER_R,
                     orientation
                 )
@@ -516,8 +516,8 @@ class InputOverlay(context: Context?, attrs: AttributeSet?) :
             overlayButtons.add(
                 initializeOverlayButton(
                     context,
-                    R.drawable.button_zl,
-                    R.drawable.button_zl_pressed,
+                    R.drawable.new_leaf_zl,
+                    R.drawable.new_leaf_zl_pressed,
                     NativeLibrary.ButtonType.BUTTON_ZL,
                     orientation
                 )
@@ -527,8 +527,8 @@ class InputOverlay(context: Context?, attrs: AttributeSet?) :
             overlayButtons.add(
                 initializeOverlayButton(
                     context,
-                    R.drawable.button_zr,
-                    R.drawable.button_zr_pressed,
+                    R.drawable.new_leaf_zr,
+                    R.drawable.new_leaf_zr_pressed,
                     NativeLibrary.ButtonType.BUTTON_ZR,
                     orientation
                 )
@@ -664,6 +664,8 @@ class InputOverlay(context: Context?, attrs: AttributeSet?) :
             place(NativeLibrary.ButtonType.BUTTON_B, 0.78f, 0.86f)
             place(NativeLibrary.ButtonType.BUTTON_X, 0.78f, 0.66f)
             place(NativeLibrary.ButtonType.BUTTON_Y, 0.68f, 0.76f)
+            place(NativeLibrary.ButtonType.TRIGGER_L, 0.12f, 0.05f)
+            place(NativeLibrary.ButtonType.BUTTON_ZL, 0.12f, 0.16f)
             place(NativeLibrary.ButtonType.BUTTON_ZR, 0.91f, 0.16f)
             place(NativeLibrary.ButtonType.TRIGGER_R, 0.88f, 0.05f)
         } else {
@@ -671,9 +673,13 @@ class InputOverlay(context: Context?, attrs: AttributeSet?) :
             place(NativeLibrary.ButtonType.BUTTON_B, 0.86f, 0.72f)
             place(NativeLibrary.ButtonType.BUTTON_X, 0.86f, 0.52f)
             place(NativeLibrary.ButtonType.BUTTON_Y, 0.78f, 0.62f)
+            place(NativeLibrary.ButtonType.TRIGGER_L, 0.06f, 0.06f)
+            place(NativeLibrary.ButtonType.BUTTON_ZL, 0.06f, 0.18f)
             place(NativeLibrary.ButtonType.BUTTON_ZR, 0.94f, 0.18f)
             place(NativeLibrary.ButtonType.TRIGGER_R, 0.88f, 0.06f)
         }
+        editor.putBoolean("buttonToggle6", true)
+        editor.putBoolean("buttonToggle7", true)
         editor.putBoolean("NewLeafControlsConfigured", true).apply()
         refreshControls()
     }
