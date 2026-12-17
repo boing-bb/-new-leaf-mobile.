@@ -574,9 +574,9 @@ class InputOverlay(context: Context?, attrs: AttributeSet?) :
             overlayJoysticks.add(
                 initializeOverlayJoystick(
                     context,
-                    R.drawable.stick_main_range,
-                    R.drawable.stick_main,
-                    R.drawable.stick_main_pressed,
+                    R.drawable.new_leaf_joystick_range,
+                    R.drawable.new_leaf_joystick,
+                    R.drawable.new_leaf_joystick_pressed,
                     NativeLibrary.ButtonType.STICK_LEFT,
                     orientation
                 )
