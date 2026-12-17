@@ -80,7 +80,7 @@ class ScreenAdjustmentUtil(private val context: Context, private val windowManag
 
     // Keep both orientation profiles synchronized so Android rotation never falls
     // back to the stacked default layout while New Leaf is running.
-    private fun applyAnimalCrossingDisplayMode(showCompactOverlay: Boolean) {
+    private fun applyAnimalCrossingDisplayMode(showCompactOverlay: Boolean, refreshRenderer: Boolean = true) {
         val landscapeLayout = if (showCompactOverlay) {
             ScreenLayout.ANIMAL_CROSSING_OVERLAY.int
         } else {
@@ -99,8 +99,10 @@ class ScreenAdjustmentUtil(private val context: Context, private val windowManag
         )
         SettingsFile.saveSetting(IntSetting.SCREEN_LAYOUT, CitraSettings.activeSettings)
         SettingsFile.saveSetting(IntSetting.PORTRAIT_SCREEN_LAYOUT, CitraSettings.activeSettings)
-        NativeLibrary.reloadSettings()
-        NativeLibrary.updateFramebuffer(NativeLibrary.isPortraitMode())
+        if (refreshRenderer) {
+            NativeLibrary.reloadSettings()
+            NativeLibrary.updateFramebuffer(NativeLibrary.isPortraitMode())
+        }
     }
 
     // Returns true while the lower 3DS display is expanded to the full play area.
@@ -120,7 +122,7 @@ class ScreenAdjustmentUtil(private val context: Context, private val windowManag
 
     fun prepareAnimalCrossingOverlayLayout(titleId: Long) {
         if (!isAnimalCrossingNewLeaf(titleId)) return
-        applyAnimalCrossingDisplayMode(showCompactOverlay = true)
+        applyAnimalCrossingDisplayMode(showCompactOverlay = true, refreshRenderer = false)
     }
 
     companion object {
