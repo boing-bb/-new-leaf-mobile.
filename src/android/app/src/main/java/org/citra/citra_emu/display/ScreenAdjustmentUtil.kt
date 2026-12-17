@@ -19,7 +19,7 @@ import org.citra.citra_emu.utils.EmulationMenuSettings
 class ScreenAdjustmentUtil(private val context: Context, private val windowManager: WindowManager) {
     private var previousAnimalCrossingLandscapeLayout: Int? = null
     private var previousAnimalCrossingPortraitLayout: Int? = null
-    private var animalCrossingMapExpanded = false
+    private var animalCrossingDisplayMode = 0 // 0: compact overlay, 1: large overlay, 2: bottom screen full view
     fun swapScreen() {
         val isEnabled = !EmulationMenuSettings.swapScreens
         val displayRotation = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
@@ -81,19 +81,20 @@ class ScreenAdjustmentUtil(private val context: Context, private val windowManag
         NativeLibrary.updateFramebuffer(NativeLibrary.isPortraitMode())
     }
 
-    // Keep the main game screen visible at all times. The map can grow as a
-    // floating overlay, but never replaces the main display or changes to a
-    // separate full-screen emulator view.
+    // Three touch-friendly views for the game's real lower display:
+    // compact overlay, enlarged overlay, and lower-screen-only full view.
+    // The last mode uses the core's native single-screen layout so every original
+    // New Leaf touch menu remains rendered by the game itself.
     private fun applyAnimalCrossingDisplayMode(refreshRenderer: Boolean = true) {
-        val landscapeLayout = if (animalCrossingMapExpanded) {
-            ScreenLayout.ANIMAL_CROSSING_LARGE_OVERLAY.int
-        } else {
-            ScreenLayout.ANIMAL_CROSSING_OVERLAY.int
+        val landscapeLayout = when (animalCrossingDisplayMode) {
+            1 -> ScreenLayout.ANIMAL_CROSSING_LARGE_OVERLAY.int
+            2 -> ScreenLayout.ANIMAL_CROSSING_BOTTOM_SCREEN.int
+            else -> ScreenLayout.ANIMAL_CROSSING_OVERLAY.int
         }
-        val portraitLayout = if (animalCrossingMapExpanded) {
-            PortraitScreenLayout.ANIMAL_CROSSING_LARGE_OVERLAY.int
-        } else {
-            PortraitScreenLayout.ANIMAL_CROSSING_OVERLAY.int
+        val portraitLayout = when (animalCrossingDisplayMode) {
+            1 -> PortraitScreenLayout.ANIMAL_CROSSING_LARGE_OVERLAY.int
+            2 -> PortraitScreenLayout.ANIMAL_CROSSING_BOTTOM_SCREEN.int
+            else -> PortraitScreenLayout.ANIMAL_CROSSING_OVERLAY.int
         }
 
         CitraSettings.activeSettings.setByCurrentState(IntSetting.SCREEN_LAYOUT, landscapeLayout)
@@ -109,13 +110,13 @@ class ScreenAdjustmentUtil(private val context: Context, private val windowManag
         }
     }
 
-    // Returns true while the floating map is expanded. State is owned by this
-    // activity instead of inferred from whichever orientation is currently active.
-    fun toggleAnimalCrossingDisplayMode(): Boolean {
-        if (!isAnimalCrossingNewLeaf(NativeLibrary.getRunningTitleId())) return false
-        animalCrossingMapExpanded = !animalCrossingMapExpanded
+    // Cycle compact -> enlarged -> lower-screen full view -> compact.
+    // Returns the active mode for the on-screen control label.
+    fun toggleAnimalCrossingDisplayMode(): Int {
+        if (!isAnimalCrossingNewLeaf(NativeLibrary.getRunningTitleId())) return 0
+        animalCrossingDisplayMode = (animalCrossingDisplayMode + 1) % 3
         applyAnimalCrossingDisplayMode()
-        return animalCrossingMapExpanded
+        return animalCrossingDisplayMode
     }
 
     fun prepareAnimalCrossingOverlayLayout(titleId: Long) {
@@ -126,7 +127,7 @@ class ScreenAdjustmentUtil(private val context: Context, private val windowManag
             previousAnimalCrossingPortraitLayout =
                 CitraSettings.activeSettings.get(IntSetting.PORTRAIT_SCREEN_LAYOUT)
         }
-        animalCrossingMapExpanded = false
+        animalCrossingDisplayMode = 0
         applyAnimalCrossingDisplayMode(refreshRenderer = false)
     }
 
