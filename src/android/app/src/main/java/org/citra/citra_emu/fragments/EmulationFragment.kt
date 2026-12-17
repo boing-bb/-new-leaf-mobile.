@@ -208,12 +208,17 @@ class EmulationFragment :
         if (ScreenAdjustmentUtil.isAnimalCrossingNewLeaf(game.titleId)) {
             binding.newLeafScreenToggle.visibility = View.VISIBLE
             binding.newLeafScreenToggle.setOnClickListener {
-                val lowerScreenExpanded = screenAdjustmentUtil.toggleAnimalCrossingDisplayMode()
-                binding.newLeafScreenToggle.text =
-                    if (lowerScreenExpanded) "MINIMIZAR" else "TELAS"
-                binding.newLeafScreenToggle.contentDescription =
-                    if (lowerScreenExpanded) "Minimizar a tela inferior e manter o jogo visível"
-                    else "Expandir a tela inferior sobre o jogo, sem abrir outra tela"
+                val displayMode = screenAdjustmentUtil.toggleAnimalCrossingDisplayMode()
+                binding.newLeafScreenToggle.text = when (displayMode) {
+                    1 -> "AMPLIAR"
+                    2 -> "VOLTAR AO JOGO"
+                    else -> "TELAS"
+                }
+                binding.newLeafScreenToggle.contentDescription = when (displayMode) {
+                    1 -> "Ampliar a tela inferior sobre o jogo"
+                    2 -> "Mostrar a tela inferior em tela cheia para usar os menus originais"
+                    else -> "Mostrar a tela inferior em uma janela compacta"
+                }
             }
             binding.surfaceInputOverlay.post {
                 binding.surfaceInputOverlay.configureAnimalCrossingControls()
