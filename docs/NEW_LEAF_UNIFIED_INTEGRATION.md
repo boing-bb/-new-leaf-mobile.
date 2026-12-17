@@ -21,6 +21,7 @@ Azahar remains the emulation core under its GPL notices and attribution. New Lea
 - A dedicated Android `TELAS` button switches between the compact overlay and the expanded lower display.
 - The virtual Y button is never repurposed; it remains a normal game input.
 - Portrait and landscape layout preferences are configured together so rotation does not silently fall back to the old stacked layout.
+- The user's previous portrait and landscape layout preferences are restored when the New Leaf session closes.
 - The fake `MAPA PRÉVIA` and experimental mochila overlay have been removed from gameplay. The actual lower framebuffer remains the source for the map, inventory, menus, and touch interactions.
 
 ## Renderer and touch behavior
