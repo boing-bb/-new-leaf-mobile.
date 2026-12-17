@@ -446,9 +446,11 @@ static FramebufferLayout AnimalCrossingOverlayFrameLayout(u32 width, u32 height,
     const u32 overlay_height = static_cast<u32>(height * overlay_height_ratio);
     const u32 margin = std::max(4U, width / 80U);
     const Common::Rectangle<u32> main_screen{0, 0, width, height};
-    // Top-left avoids the right-side face buttons and bottom-left directional controls.
-    const Common::Rectangle<u32> overlay_screen{margin, margin, margin + overlay_width,
-                                                margin + overlay_height};
+    // Match the New Leaf single-screen reference: keep the map floating at
+    // the bottom-right corner of the main 4:3 gameplay view.
+    const Common::Rectangle<u32> overlay_screen{width - margin - overlay_width,
+                                                height - margin - overlay_height,
+                                                width - margin, height - margin};
     if (swapped) {
         res.bottom_screen = main_screen;
         res.top_screen = overlay_screen;
