@@ -450,8 +450,8 @@ class InputOverlay(context: Context?, attrs: AttributeSet?) :
             overlayButtons.add(
                 initializeOverlayButton(
                     context,
-                    R.drawable.button_a,
-                    R.drawable.button_a_pressed,
+                    R.drawable.new_leaf_button_a,
+                    R.drawable.new_leaf_button_a_pressed,
                     NativeLibrary.ButtonType.BUTTON_A,
                     orientation
                 )
@@ -461,8 +461,8 @@ class InputOverlay(context: Context?, attrs: AttributeSet?) :
             overlayButtons.add(
                 initializeOverlayButton(
                     context,
-                    R.drawable.button_b,
-                    R.drawable.button_b_pressed,
+                    R.drawable.new_leaf_button_b,
+                    R.drawable.new_leaf_button_b_pressed,
                     NativeLibrary.ButtonType.BUTTON_B,
                     orientation
                 )
@@ -472,8 +472,8 @@ class InputOverlay(context: Context?, attrs: AttributeSet?) :
             overlayButtons.add(
                 initializeOverlayButton(
                     context,
-                    R.drawable.button_x,
-                    R.drawable.button_x_pressed,
+                    R.drawable.new_leaf_button_x,
+                    R.drawable.new_leaf_button_x_pressed,
                     NativeLibrary.ButtonType.BUTTON_X,
                     orientation
                 )
@@ -483,8 +483,8 @@ class InputOverlay(context: Context?, attrs: AttributeSet?) :
             overlayButtons.add(
                 initializeOverlayButton(
                     context,
-                    R.drawable.button_y,
-                    R.drawable.button_y_pressed,
+                    R.drawable.new_leaf_button_y,
+                    R.drawable.new_leaf_button_y_pressed,
                     NativeLibrary.ButtonType.BUTTON_Y,
                     orientation
                 )
