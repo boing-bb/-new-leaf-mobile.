@@ -68,10 +68,17 @@ jobs:
           chmod +x src/android/gradlew
           JAVA_HOME="$JAVA_HOME_17_X64" ./.ci/android.sh
 
+      - name: Name versioned APK
+        run: |
+          APK_DIR=src/android/app/build/outputs/apk/vanilla/release
+          APK_SOURCE=$(find "$APK_DIR" -maxdepth 1 -type f -name '*.apk' ! -name 'New-Leaf-Mobile-*.apk' | head -n 1)
+          test -n "$APK_SOURCE"
+          cp "$APK_SOURCE" "$APK_DIR/New-Leaf-Mobile-v0.1.1.apk"
+
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: new-leaf-mobile-android-apk
-          path: src/android/app/build/outputs/apk/vanilla/release/*.apk
+          name: New-Leaf-Mobile-v0.1.1
+          path: src/android/app/build/outputs/apk/vanilla/release/New-Leaf-Mobile-v0.1.1.apk
           if-no-files-found: error
           retention-days: 14
