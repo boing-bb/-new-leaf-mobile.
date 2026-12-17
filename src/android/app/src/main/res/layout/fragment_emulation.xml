@@ -34,6 +34,22 @@
             android:focusableInTouchMode="true"
             android:visibility="invisible" />
 
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/new_leaf_screen_toggle"
+            style="@style/Widget.Material3.Button.ElevatedButton"
+            android:layout_width="wrap_content"
+            android:layout_height="48dp"
+            android:layout_gravity="top|end"
+            android:layout_margin="12dp"
+            android:backgroundTint="?attr/colorPrimary"
+            android:contentDescription="Ampliar a tela inferior do Nintendo 3DS"
+            android:text="TELAS"
+            android:textColor="?attr/colorOnPrimary"
+            android:visibility="gone"
+            app:cornerRadius="16dp"
+            app:icon="@drawable/ic_newleaf_screens"
+            app:iconTint="?attr/colorOnPrimary" />
+
         <Button
             android:id="@+id/done_control_config"
             style="@style/Widget.Material3.Button.ElevatedButton"
