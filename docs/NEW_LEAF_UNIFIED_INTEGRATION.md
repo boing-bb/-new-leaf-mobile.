@@ -2,38 +2,43 @@
 
 Status: active integration branch
 Base: feature/new-leaf-brand-polish
-Purpose: combine the verified New Leaf identity work with the useful mobile-screen/input work without blindly merging divergent histories.
+Purpose: combine the New Leaf identity work with the useful Android mobile-screen/input work without blindly merging divergent histories.
 
 ## Product boundary
 
-Azahar remains the emulation core under its GPL notices and attribution. New Leaf Mobile is a distinct Android product experience: its own launcher identity, visual system, navigation, mobile controls, and Animal Crossing-aware companion UI. It must not be presented as a standalone reimplementation of the 3DS emulator.
+Azahar remains the emulation core under its GPL notices and attribution. New Leaf Mobile is a distinct Android product experience: its own launcher identity, visual system, navigation, mobile controls, and Animal Crossing-aware screen workflow. It is not a standalone reimplementation of the 3DS emulator.
 
-## Preserve from the identity/brand line
+## Preserve
 
-- New Leaf Mobile launcher identity, leaf artwork, cream/leaf/wood palette, and Portuguese strings.
+- New Leaf Mobile launcher identity, leaf artwork, cream/leaf/wood palette, and Portuguese navigation.
 - Existing game compatibility and upstream legal notices.
-- Existing title-ID recognition and read-only inventory prototype only where clearly marked as prototype.
+- Native game input as authoritative: Y, directional, and touchscreen events must reach the game normally.
 
-## Evaluate and selectively port from mobile-single-screen
+## Animal Crossing dual-screen behavior
 
-- Existing screen layout/orientation helpers and input-overlay improvements, selectively ported after checking enum parity.
-- Animal Crossing lower-screen composition and Y-toggle work only after reviewing touch dispatch, focus, input ownership, lifecycle, and renderer ordering.
-- Do not port experimental framebuffer changes or build workflow edits without independent validation.
-- Keep native game input authoritative; New Leaf Mobile quick actions must not steal Y/directional/touch input until a tested ownership model exists.
+- Recognize New Leaf and Welcome amiibo regional title IDs.
+- Start with the real lower 3DS display rendered as a compact, touchable overlay over the main display.
+- A dedicated Android `TELAS` button switches between the compact overlay and the expanded lower display.
+- The virtual Y button is never repurposed; it remains a normal game input.
+- Portrait and landscape layout preferences are configured together so rotation does not silently fall back to the old stacked layout.
+- The fake `MAPA PRÉVIA` and experimental mochila overlay have been removed from gameplay. The actual lower framebuffer remains the source for the map, inventory, menus, and touch interactions.
 
-## Implementation sequence
+## Renderer and touch behavior
 
-1. Create this isolated integration line from the latest brand-polish branch.
-2. Compare and selectively port mobile layout/input commits; do not merge the divergent branch wholesale.
-3. Verify renderer ordering and touch hit-testing for the lower-screen overlay. Source audit confirms the main screen is drawn first, the lower screen is drawn above it, and touch coordinates are normalized against the lower-screen rectangle.
-4. Implement a compact lower-screen corner overlay for exploration; Y switches to the lower screen at full size and is still forwarded to the game. Existing custom control placements are preserved.
-5. Build the Android APK from this exact integration head and inspect the artifact/package metadata.
-6. Test installation, launch, game input, rotation, save/audio lifecycle, and performance on a real Android device before calling it test-ready.
+Source audit confirms the main display is drawn first, the lower display is drawn above it, and touch coordinates are normalized against the lower-display rectangle. The compact layout preserves the lower display's native aspect ratio. Device validation is still required to confirm sizing, hit-testing, and rotation on hardware.
 
-## Animal Crossing integration
+## Implementation and validation sequence
 
-Target title ID for the supplied USA Welcome amiibo edition: `0004000000198E00`. A 3GX probe is a separate toolchain deliverable (devkitARM/libctru/current 3gxtool), not an Android NDK feature. First prove harmless plugin loading on Android. Only then consider version-checked, read-only state detection. Do not copy PolyForm Noncommercial plugin code into a distributable APK; use it as research only.
+1. Keep identity, renderer, and control changes isolated in reviewable branches.
+2. Build the Android APK from the exact integration head.
+3. Verify the generated artifact and package metadata.
+4. Test installation, launch, Y input, the dedicated screen toggle, lower-screen touch, rotation, save/audio lifecycle, and performance on a real Android device.
+5. Adjust control placement and scale based on device testing.
+
+## Animal Crossing integration boundary
+
+Target title IDs include the USA Welcome amiibo edition `0004000000198E00` and regional New Leaf/Welcome amiibo variants. A 3GX probe is a separate toolchain deliverable (devkitARM/libctru/current 3gxtool), not an Android NDK feature. Any future game-state integration must be version-checked and read-only until validated. Do not copy PolyForm Noncommercial plugin code into a distributable APK; use it as research only.
 
 ## Release gate
 
-No claim of working minimap, live inventory, dialogue capture, 60 FPS, or successful build without direct evidence. A vanilla Azahar APK is not a New Leaf Mobile release candidate.
+No claim of a working custom minimap, live inventory bridge, dialogue capture, 60 FPS, or successful on-device testing without direct evidence. A vanilla Azahar APK is not a New Leaf Mobile release candidate.
