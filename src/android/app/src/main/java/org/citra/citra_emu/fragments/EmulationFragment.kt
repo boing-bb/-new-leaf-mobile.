@@ -210,14 +210,16 @@ class EmulationFragment :
             binding.newLeafScreenToggle.setOnClickListener {
                 val displayMode = screenAdjustmentUtil.toggleAnimalCrossingDisplayMode()
                 binding.newLeafScreenToggle.text = when (displayMode) {
+                    0 -> "MAPA"
                     1 -> "AMPLIAR"
-                    2 -> "VOLTAR AO JOGO"
-                    else -> "TELAS"
+                    2 -> "ABRIR TELA"
+                    else -> "VOLTAR AO JOGO"
                 }
                 binding.newLeafScreenToggle.contentDescription = when (displayMode) {
-                    1 -> "Ampliar a tela inferior sobre o jogo"
-                    2 -> "Mostrar a tela inferior em tela cheia para usar os menus originais"
-                    else -> "Mostrar a tela inferior em uma janela compacta"
+                    0 -> "Mostrar a tela inferior como painel flutuante"
+                    1 -> "Ampliar o painel flutuante da tela inferior"
+                    2 -> "Abrir a tela inferior em tela cheia para usar os menus originais"
+                    else -> "Ocultar a tela inferior e voltar ao jogo"
                 }
             }
             binding.surfaceInputOverlay.post {
