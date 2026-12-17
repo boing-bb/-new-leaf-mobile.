@@ -17,6 +17,8 @@ import org.citra.citra_emu.features.settings.utils.SettingsFile
 import org.citra.citra_emu.utils.EmulationMenuSettings
 
 class ScreenAdjustmentUtil(private val context: Context, private val windowManager: WindowManager) {
+    private var previousAnimalCrossingLandscapeLayout: Int? = null
+    private var previousAnimalCrossingPortraitLayout: Int? = null
     fun swapScreen() {
         val isEnabled = !EmulationMenuSettings.swapScreens
         val displayRotation = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
@@ -78,44 +80,74 @@ class ScreenAdjustmentUtil(private val context: Context, private val windowManag
         NativeLibrary.updateFramebuffer(NativeLibrary.isPortraitMode())
     }
 
-    // Keep the lower display visible as a compact panel during exploration.
-    // Y enlarges it; the next Y press returns to the corner overlay.
-    fun toggleAnimalCrossingInventoryLayout() {
-        if (!isAnimalCrossingNewLeaf(NativeLibrary.getRunningTitleId())) return
-        if (NativeLibrary.isPortraitMode()) {
-            val current = CitraSettings.activeSettings.get(IntSetting.PORTRAIT_SCREEN_LAYOUT)
-            val next = if (current == PortraitScreenLayout.ANIMAL_CROSSING_BOTTOM_SCREEN.int) {
-                PortraitScreenLayout.ANIMAL_CROSSING_OVERLAY.int
-            } else {
-                PortraitScreenLayout.ANIMAL_CROSSING_BOTTOM_SCREEN.int
-            }
-            changePortraitOrientation(next)
+    // Keep both orientation profiles synchronized so Android rotation never falls
+    // back to the stacked default layout while New Leaf is running.
+    private fun applyAnimalCrossingDisplayMode(showCompactOverlay: Boolean, refreshRenderer: Boolean = true) {
+        val landscapeLayout = if (showCompactOverlay) {
+            ScreenLayout.ANIMAL_CROSSING_OVERLAY.int
         } else {
-            val current = CitraSettings.activeSettings.get(IntSetting.SCREEN_LAYOUT)
-            val next = if (current == ScreenLayout.ANIMAL_CROSSING_BOTTOM_SCREEN.int) {
-                ScreenLayout.ANIMAL_CROSSING_OVERLAY.int
-            } else {
-                ScreenLayout.ANIMAL_CROSSING_BOTTOM_SCREEN.int
-            }
-            changeScreenOrientation(next)
+            ScreenLayout.ANIMAL_CROSSING_BOTTOM_SCREEN.int
         }
+        val portraitLayout = if (showCompactOverlay) {
+            PortraitScreenLayout.ANIMAL_CROSSING_OVERLAY.int
+        } else {
+            PortraitScreenLayout.ANIMAL_CROSSING_BOTTOM_SCREEN.int
+        }
+
+        CitraSettings.activeSettings.setByCurrentState(IntSetting.SCREEN_LAYOUT, landscapeLayout)
+        CitraSettings.activeSettings.setByCurrentState(
+            IntSetting.PORTRAIT_SCREEN_LAYOUT,
+            portraitLayout
+        )
+        SettingsFile.saveSetting(IntSetting.SCREEN_LAYOUT, CitraSettings.activeSettings)
+        SettingsFile.saveSetting(IntSetting.PORTRAIT_SCREEN_LAYOUT, CitraSettings.activeSettings)
+        if (refreshRenderer) {
+            NativeLibrary.reloadSettings()
+            NativeLibrary.updateFramebuffer(NativeLibrary.isPortraitMode())
+        }
+    }
+
+    // Returns true while the lower 3DS display is expanded to the full play area.
+    fun toggleAnimalCrossingDisplayMode(): Boolean {
+        if (!isAnimalCrossingNewLeaf(NativeLibrary.getRunningTitleId())) return false
+        val lowerScreenExpanded = if (NativeLibrary.isPortraitMode()) {
+            CitraSettings.activeSettings.get(IntSetting.PORTRAIT_SCREEN_LAYOUT) ==
+                PortraitScreenLayout.ANIMAL_CROSSING_BOTTOM_SCREEN.int
+        } else {
+            CitraSettings.activeSettings.get(IntSetting.SCREEN_LAYOUT) ==
+                ScreenLayout.ANIMAL_CROSSING_BOTTOM_SCREEN.int
+        }
+        val showCompactOverlay = lowerScreenExpanded
+        applyAnimalCrossingDisplayMode(showCompactOverlay)
+        return !showCompactOverlay
     }
 
     fun prepareAnimalCrossingOverlayLayout(titleId: Long) {
         if (!isAnimalCrossingNewLeaf(titleId)) return
-        if (NativeLibrary.isPortraitMode()) {
-            CitraSettings.activeSettings.setByCurrentState(
-                IntSetting.PORTRAIT_SCREEN_LAYOUT,
-                PortraitScreenLayout.ANIMAL_CROSSING_OVERLAY.int
-            )
-            SettingsFile.saveSetting(IntSetting.PORTRAIT_SCREEN_LAYOUT, CitraSettings.activeSettings)
-        } else {
-            CitraSettings.activeSettings.setByCurrentState(
-                IntSetting.SCREEN_LAYOUT,
-                ScreenLayout.ANIMAL_CROSSING_OVERLAY.int
-            )
-            SettingsFile.saveSetting(IntSetting.SCREEN_LAYOUT, CitraSettings.activeSettings)
+        if (previousAnimalCrossingLandscapeLayout == null) {
+            previousAnimalCrossingLandscapeLayout =
+                CitraSettings.activeSettings.get(IntSetting.SCREEN_LAYOUT)
+            previousAnimalCrossingPortraitLayout =
+                CitraSettings.activeSettings.get(IntSetting.PORTRAIT_SCREEN_LAYOUT)
         }
+        applyAnimalCrossingDisplayMode(showCompactOverlay = true, refreshRenderer = false)
+    }
+
+    // Restore the user's layout preferences after the New Leaf session ends.
+    fun restoreAnimalCrossingDisplayLayout() {
+        val landscapeLayout = previousAnimalCrossingLandscapeLayout ?: return
+        val portraitLayout = previousAnimalCrossingPortraitLayout ?: return
+        CitraSettings.activeSettings.setByCurrentState(IntSetting.SCREEN_LAYOUT, landscapeLayout)
+        CitraSettings.activeSettings.setByCurrentState(
+            IntSetting.PORTRAIT_SCREEN_LAYOUT,
+            portraitLayout
+        )
+        SettingsFile.saveSetting(IntSetting.SCREEN_LAYOUT, CitraSettings.activeSettings)
+        SettingsFile.saveSetting(IntSetting.PORTRAIT_SCREEN_LAYOUT, CitraSettings.activeSettings)
+        previousAnimalCrossingLandscapeLayout = null
+        previousAnimalCrossingPortraitLayout = null
+        NativeLibrary.reloadSettings()
+        NativeLibrary.updateFramebuffer(NativeLibrary.isPortraitMode())
     }
 
     companion object {

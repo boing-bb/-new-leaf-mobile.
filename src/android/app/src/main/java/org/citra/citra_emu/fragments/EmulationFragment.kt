@@ -92,7 +92,6 @@ class EmulationFragment :
 
     private lateinit var emulationState: EmulationState
     private var perfStatsUpdater: Runnable? = null
-    private var newLeafInventoryUpdater: Runnable? = null
 
     private val emulationActivity: EmulationActivity
         get() = (requireActivity() as EmulationActivity)
@@ -203,6 +202,15 @@ class EmulationFragment :
         }
         binding.surfaceEmulation.holder.addCallback(this)
         if (ScreenAdjustmentUtil.isAnimalCrossingNewLeaf(game.titleId)) {
+            binding.newLeafScreenToggle.visibility = View.VISIBLE
+            binding.newLeafScreenToggle.setOnClickListener {
+                val lowerScreenExpanded = screenAdjustmentUtil.toggleAnimalCrossingDisplayMode()
+                binding.newLeafScreenToggle.text =
+                    if (lowerScreenExpanded) "TELA PRINCIPAL" else "TELAS"
+                binding.newLeafScreenToggle.contentDescription =
+                    if (lowerScreenExpanded) "Voltar para o jogo com a tela inferior compacta"
+                    else "Ampliar a tela inferior do Nintendo 3DS"
+            }
             binding.surfaceInputOverlay.post {
                 binding.surfaceInputOverlay.configureAnimalCrossingControls()
             }
@@ -510,12 +518,6 @@ class EmulationFragment :
                             binding.drawerLayout.setDrawerLockMode(
                                 EmulationMenuSettings.drawerLockMode
                             )
-                            val runningTitleId = NativeLibrary.getRunningTitleId()
-                            if (runningTitleId == NEW_LEAF_WA_US_TITLE_ID ||
-                                runningTitleId == NEW_LEAF_DECOMP_TARGET_TITLE_ID
-                            ) {
-                                showNewLeafOverlayPrototype()
-                            }
                         }
                     }
                 }
@@ -523,306 +525,6 @@ class EmulationFragment :
         }
 
         setInsets()
-    }
-
-    private fun showNewLeafOverlayPrototype() {
-        if (binding.coordinatorLayout.findViewWithTag<View>("new_leaf_overlay_toggle") != null) {
-            return
-        }
-
-        val density = resources.displayMetrics.density
-        fun dp(value: Int) = (value * density).toInt()
-
-        // The Android view consumes only the read-only snapshot published by the native emulation thread.
-        val mapPreview = com.google.android.material.card.MaterialCardView(requireContext()).apply {
-            radius = dp(12).toFloat()
-            cardElevation = dp(4).toFloat()
-            setCardBackgroundColor(android.graphics.Color.rgb(247, 242, 229))
-            addView(
-                TextView(requireContext()).apply {
-                    text = "MAPA\nPRÉVIA"
-                    gravity = Gravity.CENTER
-                    textAlignment = View.TEXT_ALIGNMENT_CENTER
-                    textSize = 11f
-                    setTextColor(android.graphics.Color.rgb(36, 39, 31))
-                    setTypeface(typeface, android.graphics.Typeface.BOLD)
-                    setPadding(dp(8), dp(6), dp(8), dp(6))
-                },
-                ViewGroup.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT,
-                    ViewGroup.LayoutParams.MATCH_PARENT
-                )
-            )
-        }
-        val mapParams = CoordinatorLayout.LayoutParams(dp(76), dp(58))
-        mapParams.gravity = Gravity.TOP or Gravity.END
-        mapParams.setMargins(dp(12), dp(12), dp(12), dp(12))
-        binding.coordinatorLayout.addView(mapPreview, mapParams)
-
-        val panelContent = LinearLayout(requireContext()).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(dp(12), dp(10), dp(12), dp(10))
-        }
-        val header = LinearLayout(requireContext()).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-        }
-        header.addView(
-            TextView(requireContext()).apply {
-                text = "MOCHILA  ·  PRÉVIA"
-                textSize = 14f
-                setTextColor(android.graphics.Color.rgb(36, 39, 31))
-                setTypeface(typeface, android.graphics.Typeface.BOLD)
-            },
-            LinearLayout.LayoutParams(0, dp(32), 1f)
-        )
-        header.addView(
-            TextView(requireContext()).apply {
-                text = "16 espaços"
-                textSize = 11f
-                setTextColor(android.graphics.Color.rgb(85, 123, 115))
-                gravity = Gravity.CENTER
-            }
-        )
-        panelContent.addView(header)
-
-        val inventoryStatus = TextView(requireContext()).apply {
-            text = "Aguardando leitura do inventário do jogo..."
-            textSize = 10f
-            setTextColor(android.graphics.Color.rgb(100, 94, 78))
-            setPadding(dp(2), dp(2), dp(2), dp(4))
-        }
-        val inventorySlotViews = mutableListOf<TextView>()
-
-        val itemNames = runCatching {
-            requireContext().assets.open("new_leaf_item_names.tsv").bufferedReader().useLines { lines ->
-                lines.mapNotNull { line ->
-                    val parts = line.split('\t', limit = 2)
-                    if (parts.size == 2) {
-                        parts[0].toIntOrNull(16)?.let { it to parts[1] }
-                    } else {
-                        null
-                    }
-                }.toMap()
-            }
-        }.getOrDefault(emptyMap())
-        val translatedItemNames = mapOf(
-            0x2001 to "Maçã",
-            0x2002 to "Laranja",
-            0x2003 to "Pera",
-            0x2004 to "Pêssego",
-            0x2005 to "Cereja",
-            0x2006 to "Coco",
-            0x2007 to "Durião",
-            0x2008 to "Limão",
-            0x2009 to "Lichia",
-            0x200A to "Manga",
-            0x200B to "Caqui",
-            0x200C to "Banana",
-            0x334C to "Machado aluguel",
-            0x334D to "Machado",
-            0x334E to "Machado prata",
-            0x334F to "Machado ouro",
-            0x3350 to "Rede aluguel",
-            0x3351 to "Rede",
-            0x3352 to "Rede prata",
-            0x3353 to "Rede ouro",
-            0x3354 to "Vara aluguel",
-            0x3355 to "Vara de pesca",
-            0x3356 to "Vara prata",
-            0x3357 to "Vara ouro",
-            0x3358 to "Pá aluguel",
-            0x3359 to "Pá",
-            0x335A to "Pá prata",
-            0x335B to "Pá ouro",
-            0x335C to "Regador aluguel",
-            0x335D to "Regador",
-            0x335E to "Regador prata",
-            0x335F to "Regador ouro",
-            0x3360 to "Estilingue aluguel",
-            0x3361 to "Estilingue",
-            0x3362 to "Estilingue prata",
-            0x3363 to "Estilingue ouro"
-        )
-        repeat(2) { rowIndex ->
-            val row = LinearLayout(requireContext()).apply {
-                orientation = LinearLayout.HORIZONTAL
-                gravity = Gravity.CENTER
-            }
-            repeat(8) { columnIndex ->
-                val slot = TextView(requireContext()).apply {
-                    text = "—"
-                    textSize = 19f
-                    gravity = Gravity.CENTER
-                    contentDescription = "Espaço ${rowIndex * 8 + columnIndex + 1}; aguardando leitura real"
-                    background = android.graphics.drawable.GradientDrawable().apply {
-                        setColor(android.graphics.Color.rgb(241, 226, 200))
-                        cornerRadius = dp(8).toFloat()
-                        setStroke(dp(1), android.graphics.Color.rgb(208, 194, 165))
-                    }
-                }
-                inventorySlotViews.add(slot)
-                val slotParams = LinearLayout.LayoutParams(0, dp(38), 1f)
-                slotParams.setMargins(dp(2), dp(3), dp(2), dp(3))
-                row.addView(slot, slotParams)
-            }
-            panelContent.addView(
-                row,
-                LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT,
-                    ViewGroup.LayoutParams.WRAP_CONTENT
-                )
-            )
-        }
-        panelContent.addView(inventoryStatus)
-        val shortcuts = LinearLayout(requireContext()).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER
-        }
-        listOf("MAPA", "FERRAMENTAS", "MENU").forEach { label ->
-            val shortcut = TextView(requireContext()).apply {
-                text = if (label == "MENU") label else "$label  ·  EM BREVE"
-                textSize = if (label == "MENU") 9f else 8f
-                gravity = Gravity.CENTER
-                setTextColor(android.graphics.Color.rgb(36, 39, 31))
-                setPadding(dp(8), dp(7), dp(8), dp(7))
-                background = android.graphics.drawable.GradientDrawable().apply {
-                    setColor(android.graphics.Color.rgb(208, 232, 201))
-                    cornerRadius = dp(9).toFloat()
-                }
-                if (label == "MENU") {
-                    isClickable = true
-                    isFocusable = true
-                    contentDescription = "Abrir menu do emulador"
-                    setOnClickListener { binding.drawerLayout.open() }
-                } else {
-                    alpha = 0.72f
-                    contentDescription = "$label ainda não integrado"
-                }
-            }
-            val shortcutParams = LinearLayout.LayoutParams(
-                0,
-                ViewGroup.LayoutParams.WRAP_CONTENT,
-                1f
-            )
-            shortcutParams.setMargins(dp(3), dp(5), dp(3), 0)
-            shortcuts.addView(shortcut, shortcutParams)
-        }
-        panelContent.addView(shortcuts)
-
-        val panel = com.google.android.material.card.MaterialCardView(requireContext()).apply {
-            radius = dp(16).toFloat()
-            cardElevation = dp(8).toFloat()
-            setCardBackgroundColor(android.graphics.Color.rgb(247, 242, 229))
-            visibility = View.GONE
-            addView(
-                panelContent,
-                ViewGroup.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT,
-                    ViewGroup.LayoutParams.WRAP_CONTENT
-                )
-            )
-        }
-        val panelParams = CoordinatorLayout.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT,
-            ViewGroup.LayoutParams.WRAP_CONTENT
-        )
-        panelParams.gravity = Gravity.BOTTOM
-        panelParams.setMargins(dp(10), dp(10), dp(10), dp(76))
-        binding.coordinatorLayout.addView(panel, panelParams)
-
-        val toggle = com.google.android.material.button.MaterialButton(requireContext()).apply {
-            text = "Mochila"
-            contentDescription = "Abrir mochila experimental do New Leaf"
-            tag = "new_leaf_overlay_toggle"
-            setOnClickListener {
-                val opening = panel.visibility != View.VISIBLE
-                panel.animate().cancel()
-                if (opening) {
-                    panel.visibility = View.VISIBLE
-                    panel.alpha = 0f
-                    panel.translationY = dp(20).toFloat()
-                    panel.animate()
-                        .alpha(1f)
-                        .translationY(0f)
-                        .setDuration(180)
-                        .start()
-                } else {
-                    panel.animate()
-                        .alpha(0f)
-                        .translationY(dp(20).toFloat())
-                        .setDuration(140)
-                        .withEndAction {
-                            panel.visibility = View.GONE
-                            panel.alpha = 1f
-                            panel.translationY = 0f
-                        }
-                        .start()
-                }
-                text = if (opening) "Fechar" else "Mochila"
-            }
-        }
-        val toggleParams = CoordinatorLayout.LayoutParams(
-            ViewGroup.LayoutParams.WRAP_CONTENT,
-            ViewGroup.LayoutParams.WRAP_CONTENT
-        )
-        toggleParams.gravity = Gravity.BOTTOM or Gravity.END
-        toggleParams.setMargins(dp(12), dp(12), dp(12), dp(12))
-        binding.coordinatorLayout.addView(toggle, toggleParams)
-
-        newLeafInventoryUpdater?.let { perfStatsUpdateHandler.removeCallbacks(it) }
-        val inventoryUpdater = object : Runnable {
-            override fun run() {
-                if (_binding == null || !isAdded) return
-
-                if (NativeLibrary.getRunningTitleId() != NEW_LEAF_DECOMP_TARGET_TITLE_ID) {
-                    inventorySlotViews.forEachIndexed { index, slot ->
-                        slot.text = "—"
-                        slot.contentDescription = "Espaço ${index + 1}; leitura bloqueada por segurança"
-                    }
-                    inventoryStatus.text =
-                        "Leitura bloqueada: ainda não há mapeamento validado para esta edição."
-                    return
-                }
-
-                val snapshot = NativeLibrary.getNewLeafInventorySnapshot()
-                if (snapshot.size == 0x50) {
-                    for (index in 0 until 16) {
-                        val rawItemId =
-                            (snapshot[index * 4].toInt() and 0xFF) or
-                                ((snapshot[index * 4 + 1].toInt() and 0xFF) shl 8)
-                        val itemId = rawItemId and 0x7FFF
-                        val appearance = snapshot[0x40 + index].toInt() and 0xFF
-                        val slot = inventorySlotViews[index]
-                        val itemName = when {
-                            itemId == 0x7FFE -> "—"
-                            else -> translatedItemNames[itemId] ?: itemNames[itemId]
-                                ?.replaceFirstChar { it.uppercase() }
-                                ?: "ID ${itemId.toString(16).uppercase().padStart(4, '0')}"
-                        }
-                        slot.text = itemName
-                        slot.textSize = 8.5f
-                        slot.maxLines = 2
-                        slot.ellipsize = android.text.TextUtils.TruncateAt.END
-                        slot.contentDescription =
-                            "Item lido ${index + 1}: ${itemName}; código ${itemId.toString(16).uppercase().padStart(4, '0')}; aparência ${appearance}"
-                    }
-                    inventoryStatus.text =
-                        "Mochila experimental · nomes de itens · somente leitura."
-                } else {
-                    inventorySlotViews.forEachIndexed { index, slot ->
-                        slot.text = "—"
-                        slot.textSize = 19f
-                        slot.contentDescription = "Espaço ${index + 1}; inventário real ainda não conectado"
-                    }
-                    inventoryStatus.text =
-                        "Aguardando dados válidos do inventário nesta versão do jogo."
-                }
-                perfStatsUpdateHandler.postDelayed(this, 250)
-            }
-        }
-        newLeafInventoryUpdater = inventoryUpdater
-        perfStatsUpdateHandler.post(inventoryUpdater)
     }
 
     fun isDrawerOpen(): Boolean = binding.drawerLayout.isOpen
@@ -873,8 +575,6 @@ class EmulationFragment :
     override fun onDestroyView() {
         perfStatsUpdater?.let { perfStatsUpdateHandler.removeCallbacks(it) }
         perfStatsUpdater = null
-        newLeafInventoryUpdater?.let { perfStatsUpdateHandler.removeCallbacks(it) }
-        newLeafInventoryUpdater = null
         super.onDestroyView()
     }
 
@@ -888,6 +588,9 @@ class EmulationFragment :
     override fun onDestroy() {
         if (::emulationState.isInitialized && requireActivity().isFinishing) {
             emulationState.stop()
+            if (::screenAdjustmentUtil.isInitialized) {
+                screenAdjustmentUtil.restoreAnimalCrossingDisplayLayout()
+            }
         }
         EmulationLifecycleUtil.removeHook(onPause)
         EmulationLifecycleUtil.removeHook(onShutdown)
@@ -2129,8 +1832,6 @@ class EmulationFragment :
     }
 
     companion object {
-        private const val NEW_LEAF_DECOMP_TARGET_TITLE_ID = 0x0004000000086300L
-        private const val NEW_LEAF_WA_US_TITLE_ID = 0x0004000000198E00L
         private val perfStatsUpdateHandler = Handler(Looper.myLooper()!!)
     }
 }
