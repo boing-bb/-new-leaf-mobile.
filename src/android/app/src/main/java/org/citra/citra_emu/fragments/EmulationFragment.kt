@@ -518,6 +518,7 @@ class EmulationFragment :
                 repeatOnLifecycle(Lifecycle.State.CREATED) {
                     emulationViewModel.emulationStarted.collectLatest { started ->
                         if (started) {
+                            screenAdjustmentUtil.onAnimalCrossingEmulationStarted(game.titleId)
                             ViewUtils.hideView(binding.loadingIndicator)
                             ViewUtils.showView(binding.surfaceInputOverlay)
                             binding.inGameMenu.menu.findItem(R.id.menu_emulation_savestates)
