@@ -206,10 +206,10 @@ class EmulationFragment :
             binding.newLeafScreenToggle.setOnClickListener {
                 val lowerScreenExpanded = screenAdjustmentUtil.toggleAnimalCrossingDisplayMode()
                 binding.newLeafScreenToggle.text =
-                    if (lowerScreenExpanded) "TELA PRINCIPAL" else "TELAS"
+                    if (lowerScreenExpanded) "RECOLHER MAPA" else "MAPA"
                 binding.newLeafScreenToggle.contentDescription =
-                    if (lowerScreenExpanded) "Voltar para o jogo com a tela inferior compacta"
-                    else "Ampliar a tela inferior do Nintendo 3DS"
+                    if (lowerScreenExpanded) "Reduzir o minimapa e manter a tela principal"
+                    else "Ampliar o minimapa sem sair da tela principal"
             }
             binding.surfaceInputOverlay.post {
                 binding.surfaceInputOverlay.configureAnimalCrossingControls()
