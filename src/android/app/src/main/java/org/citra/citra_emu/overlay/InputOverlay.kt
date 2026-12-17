@@ -30,7 +30,6 @@ import kotlin.math.min
 import org.citra.citra_emu.CitraApplication
 import org.citra.citra_emu.NativeLibrary
 import org.citra.citra_emu.R
-import org.citra.citra_emu.display.ScreenAdjustmentUtil
 import org.citra.citra_emu.features.input.Hotkey
 import org.citra.citra_emu.features.settings.model.BooleanSetting
 import org.citra.citra_emu.features.settings.model.CitraSettings
@@ -51,11 +50,6 @@ class InputOverlay(context: Context?, attrs: AttributeSet?) :
     private val overlayButtons: MutableSet<InputOverlayDrawableButton> = HashSet()
     private val overlayDpads: MutableSet<InputOverlayDrawableDpad> = HashSet()
     private val overlayJoysticks: MutableSet<InputOverlayDrawableJoystick> = HashSet()
-    private val screenAdjustmentUtil by lazy {
-        val activity = NativeLibrary.sEmulationActivity.get()
-            ?: throw IllegalStateException("EmulationActivity is unavailable")
-        ScreenAdjustmentUtil(activity, activity.windowManager)
-    }
     private var isInEditMode = false
     private var shouldApplyNewLeafDefaults = false
     private var buttonBeingConfigured: InputOverlayDrawableButton? = null
@@ -217,11 +211,7 @@ class InputOverlay(context: Context?, attrs: AttributeSet?) :
                     }
                     anyOverlayStateChanged = true
                     // TODO - switch these to using standard hotkey buttons instead of nativelibrary buttons
-                    if (button.id == NativeLibrary.ButtonType.BUTTON_Y &&
-                        button.status == NativeLibrary.ButtonState.PRESSED
-                    ) {
-                        screenAdjustmentUtil.toggleAnimalCrossingInventoryLayout()
-                    } else if (button.id == NativeLibrary.ButtonType.BUTTON_SWAP &&
+                    if (button.id == NativeLibrary.ButtonType.BUTTON_SWAP &&
                         button.status == NativeLibrary.ButtonState.PRESSED
                     ) {
                         swapScreen()
