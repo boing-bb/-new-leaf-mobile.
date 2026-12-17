@@ -17,6 +17,8 @@ import org.citra.citra_emu.features.settings.utils.SettingsFile
 import org.citra.citra_emu.utils.EmulationMenuSettings
 
 class ScreenAdjustmentUtil(private val context: Context, private val windowManager: WindowManager) {
+    private var previousAnimalCrossingLandscapeLayout: Int? = null
+    private var previousAnimalCrossingPortraitLayout: Int? = null
     fun swapScreen() {
         val isEnabled = !EmulationMenuSettings.swapScreens
         val displayRotation = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
@@ -122,7 +124,30 @@ class ScreenAdjustmentUtil(private val context: Context, private val windowManag
 
     fun prepareAnimalCrossingOverlayLayout(titleId: Long) {
         if (!isAnimalCrossingNewLeaf(titleId)) return
+        if (previousAnimalCrossingLandscapeLayout == null) {
+            previousAnimalCrossingLandscapeLayout =
+                CitraSettings.activeSettings.get(IntSetting.SCREEN_LAYOUT)
+            previousAnimalCrossingPortraitLayout =
+                CitraSettings.activeSettings.get(IntSetting.PORTRAIT_SCREEN_LAYOUT)
+        }
         applyAnimalCrossingDisplayMode(showCompactOverlay = true, refreshRenderer = false)
+    }
+
+    // Restore the user's layout preferences after the New Leaf session ends.
+    fun restoreAnimalCrossingDisplayLayout() {
+        val landscapeLayout = previousAnimalCrossingLandscapeLayout ?: return
+        val portraitLayout = previousAnimalCrossingPortraitLayout ?: return
+        CitraSettings.activeSettings.setByCurrentState(IntSetting.SCREEN_LAYOUT, landscapeLayout)
+        CitraSettings.activeSettings.setByCurrentState(
+            IntSetting.PORTRAIT_SCREEN_LAYOUT,
+            portraitLayout
+        )
+        SettingsFile.saveSetting(IntSetting.SCREEN_LAYOUT, CitraSettings.activeSettings)
+        SettingsFile.saveSetting(IntSetting.PORTRAIT_SCREEN_LAYOUT, CitraSettings.activeSettings)
+        previousAnimalCrossingLandscapeLayout = null
+        previousAnimalCrossingPortraitLayout = null
+        NativeLibrary.reloadSettings()
+        NativeLibrary.updateFramebuffer(NativeLibrary.isPortraitMode())
     }
 
     companion object {
