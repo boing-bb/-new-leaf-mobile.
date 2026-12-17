@@ -20,6 +20,7 @@ class ScreenAdjustmentUtil(private val context: Context, private val windowManag
     private var previousAnimalCrossingLandscapeLayout: Int? = null
     private var previousAnimalCrossingPortraitLayout: Int? = null
     private var animalCrossingDisplayMode = 0 // 0: top screen only, 1: compact overlay, 2: large overlay, 3: bottom screen full view
+    private var animalCrossingLayoutAppliedAfterBoot = false
     fun swapScreen() {
         val isEnabled = !EmulationMenuSettings.swapScreens
         val displayRotation = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
@@ -129,7 +130,16 @@ class ScreenAdjustmentUtil(private val context: Context, private val windowManag
                 CitraSettings.activeSettings.get(IntSetting.PORTRAIT_SCREEN_LAYOUT)
         }
         animalCrossingDisplayMode = 0
+        animalCrossingLayoutAppliedAfterBoot = false
         applyAnimalCrossingDisplayMode(refreshRenderer = false)
+    }
+
+    // The native boot path loads the per-game INI after the Activity has prepared settings.
+    // Re-apply the New Leaf layout once the core reports that the game and renderer are ready.
+    fun onAnimalCrossingEmulationStarted(titleId: Long) {
+        if (!isAnimalCrossingNewLeaf(titleId) || animalCrossingLayoutAppliedAfterBoot) return
+        animalCrossingLayoutAppliedAfterBoot = true
+        applyAnimalCrossingDisplayMode(refreshRenderer = true)
     }
 
     // Restore the user's layout preferences after the New Leaf session ends.
@@ -145,6 +155,7 @@ class ScreenAdjustmentUtil(private val context: Context, private val windowManag
         SettingsFile.saveSetting(IntSetting.PORTRAIT_SCREEN_LAYOUT, CitraSettings.activeSettings)
         previousAnimalCrossingLandscapeLayout = null
         previousAnimalCrossingPortraitLayout = null
+        animalCrossingLayoutAppliedAfterBoot = false
         NativeLibrary.reloadSettings()
         NativeLibrary.updateFramebuffer(NativeLibrary.isPortraitMode())
     }
