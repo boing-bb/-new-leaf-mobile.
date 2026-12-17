@@ -426,7 +426,7 @@ FramebufferLayout CustomFrameLayout(u32 width, u32 height, bool is_swapped, bool
 // Draw the lower 3DS display as a small, touchable panel over the main display.
 // It is enlarged to full screen while the player uses the pocket/inventory screen.
 static FramebufferLayout AnimalCrossingOverlayFrameLayout(u32 width, u32 height, bool swapped,
-                                                          bool upright) {
+                                                          bool upright, float size_factor = 0.35f) {
     ASSERT(width > 0);
     ASSERT(height > 0);
     if (upright) {
@@ -439,16 +439,18 @@ static FramebufferLayout AnimalCrossingOverlayFrameLayout(u32 width, u32 height,
     const u32 overlay_native_height = swapped ? Core::kScreenTopHeight : Core::kScreenBottomHeight;
     // Keep the lower screen at 35% of the main screen's height, preserving its native aspect ratio.
     const float overlay_width_ratio =
-        std::min(0.35f, static_cast<float>(overlay_native_width) / main_native_width * 0.35f);
+        std::min(size_factor, static_cast<float>(overlay_native_width) / main_native_width * size_factor);
     const float overlay_height_ratio =
-        std::min(0.35f, static_cast<float>(overlay_native_height) / main_native_height * 0.35f);
+        std::min(size_factor, static_cast<float>(overlay_native_height) / main_native_height * size_factor);
     const u32 overlay_width = static_cast<u32>(width * overlay_width_ratio);
     const u32 overlay_height = static_cast<u32>(height * overlay_height_ratio);
     const u32 margin = std::max(4U, width / 80U);
     const Common::Rectangle<u32> main_screen{0, 0, width, height};
-    // Top-left avoids the right-side face buttons and bottom-left directional controls.
-    const Common::Rectangle<u32> overlay_screen{margin, margin, margin + overlay_width,
-                                                margin + overlay_height};
+    // Match the New Leaf single-screen reference: keep the map floating at
+    // the bottom-right corner of the main 4:3 gameplay view.
+    const Common::Rectangle<u32> overlay_screen{width - margin - overlay_width,
+                                                height - margin - overlay_height,
+                                                width - margin, height - margin};
     if (swapped) {
         res.bottom_screen = main_screen;
         res.top_screen = overlay_screen;
@@ -506,6 +508,15 @@ FramebufferLayout FrameLayoutFromResolutionScale(u32 res_scale, bool is_secondar
             if (Settings::values.upright_screen.GetValue()) std::swap(width, height);
             layout = AnimalCrossingOverlayFrameLayout(
                 width, height, swapped, Settings::values.upright_screen.GetValue());
+            break;
+        }
+        case Settings::PortraitLayoutOption::AnimalCrossingLargeOverlay: {
+            const bool swapped = Settings::values.swap_screen.GetValue();
+            width = (swapped ? Core::kScreenBottomWidth : Core::kScreenTopWidth) * res_scale;
+            height = (swapped ? Core::kScreenBottomHeight : Core::kScreenTopHeight) * res_scale;
+            if (Settings::values.upright_screen.GetValue()) std::swap(width, height);
+            layout = AnimalCrossingOverlayFrameLayout(
+                width, height, swapped, Settings::values.upright_screen.GetValue(), 0.62f);
             break;
         }
         case Settings::PortraitLayoutOption::PortraitSingleScreen: {
@@ -601,6 +612,16 @@ FramebufferLayout FrameLayoutFromResolutionScale(u32 res_scale, bool is_secondar
             layout = AnimalCrossingOverlayFrameLayout(
                 width, height, Settings::values.swap_screen.GetValue(),
                 Settings::values.upright_screen.GetValue());
+            break;
+        case Settings::LayoutOption::AnimalCrossingLargeOverlay:
+            width = (Settings::values.swap_screen.GetValue() ? Core::kScreenBottomWidth
+                                                             : Core::kScreenTopWidth) * res_scale;
+            height = (Settings::values.swap_screen.GetValue() ? Core::kScreenBottomHeight
+                                                              : Core::kScreenTopHeight) * res_scale;
+            if (Settings::values.upright_screen.GetValue()) std::swap(width, height);
+            layout = AnimalCrossingOverlayFrameLayout(
+                width, height, Settings::values.swap_screen.GetValue(),
+                Settings::values.upright_screen.GetValue(), 0.62f);
             break;
         case Settings::LayoutOption::AnimalCrossingBottomScreen:
             width = Core::kScreenBottomWidth * res_scale;

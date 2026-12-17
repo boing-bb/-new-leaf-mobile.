@@ -184,6 +184,10 @@ class EmulationFragment :
         _binding = FragmentEmulationBinding.inflate(inflater)
         binding.inGameMenu.menu.findItem(R.id.menu_secondary_screen_layout).isVisible =
             emulationActivity.secondaryDisplayManager.availableDisplays.isNotEmpty()
+        // New Leaf Mobile keeps the top gameplay display primary; screen swapping would
+        // replace the intended single-screen experience with the lower display.
+        binding.inGameMenu.menu.findItem(R.id.menu_swap_screens).isVisible =
+            !ScreenAdjustmentUtil.isAnimalCrossingNewLeaf(game.titleId)
         binding.inGameMenu.menu.findItem(R.id.menu_landscape_screen_layout).isVisible =
             CitraApplication.appContext.resources.configuration.orientation !=
             Configuration.ORIENTATION_PORTRAIT
@@ -206,10 +210,10 @@ class EmulationFragment :
             binding.newLeafScreenToggle.setOnClickListener {
                 val lowerScreenExpanded = screenAdjustmentUtil.toggleAnimalCrossingDisplayMode()
                 binding.newLeafScreenToggle.text =
-                    if (lowerScreenExpanded) "TELA PRINCIPAL" else "TELAS"
+                    if (lowerScreenExpanded) "RECOLHER MAPA" else "MAPA"
                 binding.newLeafScreenToggle.contentDescription =
-                    if (lowerScreenExpanded) "Voltar para o jogo com a tela inferior compacta"
-                    else "Ampliar a tela inferior do Nintendo 3DS"
+                    if (lowerScreenExpanded) "Reduzir o minimapa e manter a tela principal"
+                    else "Ampliar o minimapa sem sair da tela principal"
             }
             binding.surfaceInputOverlay.post {
                 binding.surfaceInputOverlay.configureAnimalCrossingControls()

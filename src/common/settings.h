@@ -55,6 +55,7 @@ enum class LayoutOption : u32 { // Shouldn't these have set numbers to prevent l
 #ifdef ANDROID
     AnimalCrossingOverlay,
     AnimalCrossingBottomScreen,
+    AnimalCrossingLargeOverlay,
 #endif
 };
 
@@ -70,6 +71,7 @@ enum class PortraitLayoutOption : u32 {
     AnimalCrossingOverlay,
     PortraitSingleScreen,
     AnimalCrossingBottomScreen,
+    AnimalCrossingLargeOverlay,
 #endif
 };
 

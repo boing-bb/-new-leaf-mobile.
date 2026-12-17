@@ -13,7 +13,8 @@ enum class ScreenLayout(val int: Int) {
     HYBRID_SCREEN(4),
     CUSTOM_LAYOUT(5),
     ANIMAL_CROSSING_OVERLAY(6),
-    ANIMAL_CROSSING_BOTTOM_SCREEN(7);
+    ANIMAL_CROSSING_BOTTOM_SCREEN(7),
+    ANIMAL_CROSSING_LARGE_OVERLAY(8);
 
     companion object {
         fun from(int: Int): ScreenLayout = entries.firstOrNull { it.int == int } ?: LARGE_SCREEN
@@ -42,7 +43,8 @@ enum class PortraitScreenLayout(val int: Int) {
     ORIGINAL(2),
     ANIMAL_CROSSING_OVERLAY(3),
     SINGLE_SCREEN(4),
-    ANIMAL_CROSSING_BOTTOM_SCREEN(5);
+    ANIMAL_CROSSING_BOTTOM_SCREEN(5),
+    ANIMAL_CROSSING_LARGE_OVERLAY(6);
 
     companion object {
         fun from(int: Int): PortraitScreenLayout =
