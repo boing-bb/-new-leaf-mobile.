@@ -210,7 +210,7 @@ class EmulationFragment :
             binding.newLeafScreenToggle.setOnClickListener {
                 val lowerScreenExpanded = screenAdjustmentUtil.toggleAnimalCrossingDisplayMode()
                 binding.newLeafScreenToggle.text =
-                    if (lowerScreenExpanded) "RECOLHER MAPA" else "MAPA"
+                    if (lowerScreenExpanded) "MINIMIZAR" else "TELAS"
                 binding.newLeafScreenToggle.contentDescription =
                     if (lowerScreenExpanded) "Reduzir o minimapa e manter a tela principal"
                     else "Ampliar o minimapa sem sair da tela principal"
