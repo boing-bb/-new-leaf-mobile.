@@ -560,9 +560,9 @@ class InputOverlay(context: Context?, attrs: AttributeSet?) :
             overlayDpads.add(
                 initializeOverlayDpad(
                     context,
-                    R.drawable.dpad,
-                    R.drawable.dpad_pressed_one_direction,
-                    R.drawable.dpad_pressed_two_directions,
+                    R.drawable.new_leaf_dpad,
+                    R.drawable.new_leaf_dpad_pressed_one_direction,
+                    R.drawable.new_leaf_dpad_pressed_two_directions,
                     NativeLibrary.ButtonType.DPAD_UP,
                     NativeLibrary.ButtonType.DPAD_DOWN,
                     NativeLibrary.ButtonType.DPAD_LEFT,
