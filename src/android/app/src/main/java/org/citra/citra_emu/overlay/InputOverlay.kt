@@ -31,6 +31,7 @@ import org.citra.citra_emu.CitraApplication
 import org.citra.citra_emu.NativeLibrary
 import org.citra.citra_emu.R
 import org.citra.citra_emu.features.input.Hotkey
+import org.citra.citra_emu.display.ScreenAdjustmentUtil
 import org.citra.citra_emu.features.settings.model.BooleanSetting
 import org.citra.citra_emu.features.settings.model.CitraSettings
 import org.citra.citra_emu.utils.ComboHelper
@@ -607,7 +608,9 @@ class InputOverlay(context: Context?, attrs: AttributeSet?) :
             )
         }
 
-        if (preferences.getBoolean("buttonToggle14", false)) {
+        if (preferences.getBoolean("buttonToggle14", false) &&
+            !ScreenAdjustmentUtil.isAnimalCrossingNewLeaf(NativeLibrary.getRunningTitleId())
+        ) {
             overlayButtons.add(
                 initializeOverlayButton(
                     context,
