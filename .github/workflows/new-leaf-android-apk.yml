@@ -9,6 +9,7 @@ on:
       - feature/new-leaf-visual-identity
       - feature/new-leaf-dual-screen-controls
       - feature/new-leaf-single-screen-minimap
+      - work/new-leaf-polish-2026-12-17
     paths:
       - 'src/android/**'
       - 'src/common/**'
