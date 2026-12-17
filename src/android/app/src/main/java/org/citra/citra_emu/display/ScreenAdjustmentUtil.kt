@@ -19,6 +19,7 @@ import org.citra.citra_emu.utils.EmulationMenuSettings
 class ScreenAdjustmentUtil(private val context: Context, private val windowManager: WindowManager) {
     private var previousAnimalCrossingLandscapeLayout: Int? = null
     private var previousAnimalCrossingPortraitLayout: Int? = null
+    private var animalCrossingMapExpanded = false
     fun swapScreen() {
         val isEnabled = !EmulationMenuSettings.swapScreens
         val displayRotation = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
@@ -80,18 +81,19 @@ class ScreenAdjustmentUtil(private val context: Context, private val windowManag
         NativeLibrary.updateFramebuffer(NativeLibrary.isPortraitMode())
     }
 
-    // Keep both orientation profiles synchronized so Android rotation never falls
-    // back to the stacked default layout while New Leaf is running.
-    private fun applyAnimalCrossingDisplayMode(showCompactOverlay: Boolean, refreshRenderer: Boolean = true) {
-        val landscapeLayout = if (showCompactOverlay) {
+    // Keep the main game screen visible at all times. The map can grow as a
+    // floating overlay, but never replaces the main display or changes to a
+    // separate full-screen emulator view.
+    private fun applyAnimalCrossingDisplayMode(refreshRenderer: Boolean = true) {
+        val landscapeLayout = if (animalCrossingMapExpanded) {
+            ScreenLayout.ANIMAL_CROSSING_LARGE_OVERLAY.int
+        } else {
             ScreenLayout.ANIMAL_CROSSING_OVERLAY.int
-        } else {
-            ScreenLayout.ANIMAL_CROSSING_BOTTOM_SCREEN.int
         }
-        val portraitLayout = if (showCompactOverlay) {
-            PortraitScreenLayout.ANIMAL_CROSSING_OVERLAY.int
+        val portraitLayout = if (animalCrossingMapExpanded) {
+            PortraitScreenLayout.ANIMAL_CROSSING_LARGE_OVERLAY.int
         } else {
-            PortraitScreenLayout.ANIMAL_CROSSING_BOTTOM_SCREEN.int
+            PortraitScreenLayout.ANIMAL_CROSSING_OVERLAY.int
         }
 
         CitraSettings.activeSettings.setByCurrentState(IntSetting.SCREEN_LAYOUT, landscapeLayout)
@@ -107,19 +109,13 @@ class ScreenAdjustmentUtil(private val context: Context, private val windowManag
         }
     }
 
-    // Returns true while the lower 3DS display is expanded to the full play area.
+    // Returns true while the floating map is expanded. State is owned by this
+    // activity instead of inferred from whichever orientation is currently active.
     fun toggleAnimalCrossingDisplayMode(): Boolean {
         if (!isAnimalCrossingNewLeaf(NativeLibrary.getRunningTitleId())) return false
-        val lowerScreenExpanded = if (NativeLibrary.isPortraitMode()) {
-            CitraSettings.activeSettings.get(IntSetting.PORTRAIT_SCREEN_LAYOUT) ==
-                PortraitScreenLayout.ANIMAL_CROSSING_BOTTOM_SCREEN.int
-        } else {
-            CitraSettings.activeSettings.get(IntSetting.SCREEN_LAYOUT) ==
-                ScreenLayout.ANIMAL_CROSSING_BOTTOM_SCREEN.int
-        }
-        val showCompactOverlay = lowerScreenExpanded
-        applyAnimalCrossingDisplayMode(showCompactOverlay)
-        return !showCompactOverlay
+        animalCrossingMapExpanded = !animalCrossingMapExpanded
+        applyAnimalCrossingDisplayMode()
+        return animalCrossingMapExpanded
     }
 
     fun prepareAnimalCrossingOverlayLayout(titleId: Long) {
@@ -130,7 +126,8 @@ class ScreenAdjustmentUtil(private val context: Context, private val windowManag
             previousAnimalCrossingPortraitLayout =
                 CitraSettings.activeSettings.get(IntSetting.PORTRAIT_SCREEN_LAYOUT)
         }
-        applyAnimalCrossingDisplayMode(showCompactOverlay = true, refreshRenderer = false)
+        animalCrossingMapExpanded = false
+        applyAnimalCrossingDisplayMode(refreshRenderer = false)
     }
 
     // Restore the user's layout preferences after the New Leaf session ends.
@@ -146,6 +143,7 @@ class ScreenAdjustmentUtil(private val context: Context, private val windowManag
         SettingsFile.saveSetting(IntSetting.PORTRAIT_SCREEN_LAYOUT, CitraSettings.activeSettings)
         previousAnimalCrossingLandscapeLayout = null
         previousAnimalCrossingPortraitLayout = null
+        animalCrossingMapExpanded = false
         NativeLibrary.reloadSettings()
         NativeLibrary.updateFramebuffer(NativeLibrary.isPortraitMode())
     }
