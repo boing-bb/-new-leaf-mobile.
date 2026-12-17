@@ -588,6 +588,9 @@ class EmulationFragment :
     override fun onDestroy() {
         if (::emulationState.isInitialized && requireActivity().isFinishing) {
             emulationState.stop()
+            if (::screenAdjustmentUtil.isInitialized) {
+                screenAdjustmentUtil.restoreAnimalCrossingDisplayLayout()
+            }
         }
         EmulationLifecycleUtil.removeHook(onPause)
         EmulationLifecycleUtil.removeHook(onShutdown)
