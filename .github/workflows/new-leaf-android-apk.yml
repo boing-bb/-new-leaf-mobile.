@@ -7,6 +7,7 @@ on:
       - new-leaf-android-app
       - integration/new-leaf-mobile-unified
       - feature/new-leaf-visual-identity
+      - feature/new-leaf-dual-screen-controls
     paths:
       - 'src/android/**'
       - 'src/common/**'
