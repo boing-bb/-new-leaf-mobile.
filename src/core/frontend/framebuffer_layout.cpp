@@ -480,6 +480,32 @@ FramebufferLayout AnimalCrossingOverlayFrameLayout(u32 width, u32 height, bool s
     if (upright) return reverseLayout(res);
     return res;
 }
+
+// Full-screen lower display: keep the same outer 5:3 viewport as the main screen,
+// while fitting the native 4:3 image into it. This deliberately ignores the global
+// stretch-aspect setting so the lower screen can never be distorted.
+FramebufferLayout AnimalCrossingBottomFullFrameLayout(u32 width, u32 height, bool upright) {
+    ASSERT(width > 0);
+    ASSERT(height > 0);
+    if (upright) {
+        std::swap(width, height);
+    }
+
+    FramebufferLayout res{width, height, false, true, {}, {}, !upright};
+    const Common::Rectangle<u32> window_area{0, 0, width, height};
+    const Common::Rectangle<u32> native_bottom{0, 0, Core::kScreenBottomWidth,
+                                                Core::kScreenBottomHeight};
+    const auto fitted_bottom = MaxRectangle(window_area, native_bottom);
+    const auto centered_bottom =
+        fitted_bottom.TranslateX((width - fitted_bottom.GetWidth()) / 2)
+            .TranslateY((height - fitted_bottom.GetHeight()) / 2);
+    // Keep an innocuous valid rectangle for the disabled top screen as well.
+    res.top_screen = centered_bottom;
+    res.bottom_screen = centered_bottom;
+
+    if (upright) return reverseLayout(res);
+    return res;
+}
 #endif
 
 FramebufferLayout FrameLayoutFromResolutionScale(u32 res_scale, bool is_secondary,
@@ -552,8 +578,8 @@ FramebufferLayout FrameLayoutFromResolutionScale(u32 res_scale, bool is_secondar
             width = Core::kScreenTopWidth * res_scale;
             height = Core::kScreenTopHeight * res_scale;
             if (Settings::values.upright_screen.GetValue()) std::swap(width, height);
-            layout = SingleFrameLayout(width, height, true,
-                                       Settings::values.upright_screen.GetValue());
+            layout = AnimalCrossingBottomFullFrameLayout(
+                width, height, Settings::values.upright_screen.GetValue());
             break;
         }
 #endif
@@ -650,8 +676,8 @@ FramebufferLayout FrameLayoutFromResolutionScale(u32 res_scale, bool is_secondar
             width = Core::kScreenTopWidth * res_scale;
             height = Core::kScreenTopHeight * res_scale;
             if (Settings::values.upright_screen.GetValue()) std::swap(width, height);
-            layout = SingleFrameLayout(width, height, true,
-                                       Settings::values.upright_screen.GetValue());
+            layout = AnimalCrossingBottomFullFrameLayout(
+                width, height, Settings::values.upright_screen.GetValue());
             break;
 #endif
         case Settings::LayoutOption::SideScreen:
