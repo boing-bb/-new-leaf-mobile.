@@ -929,3 +929,5 @@ float FramebufferLayout::GetAspectRatioValue(Settings::AspectRatio aspect_ratio)
 } // namespace Layout
 
 // New Leaf Mobile v0.1.9: keep the outer viewport stable while fitting the lower 4:3 screen.
+
+// CI retrigger for New Leaf Mobile v0.1.9 validation.
