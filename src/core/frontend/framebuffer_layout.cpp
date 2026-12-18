@@ -547,8 +547,10 @@ FramebufferLayout FrameLayoutFromResolutionScale(u32 res_scale, bool is_secondar
             break;
         }
         case Settings::PortraitLayoutOption::AnimalCrossingBottomScreen: {
-            width = Core::kScreenBottomWidth * res_scale;
-            height = Core::kScreenBottomHeight * res_scale;
+            // Keep the same 5:3 outer viewport as the main display. The native
+            // 4:3 lower image is fitted inside it with letterboxing, never stretched.
+            width = Core::kScreenTopWidth * res_scale;
+            height = Core::kScreenTopHeight * res_scale;
             if (Settings::values.upright_screen.GetValue()) std::swap(width, height);
             layout = SingleFrameLayout(width, height, true,
                                        Settings::values.upright_screen.GetValue());
@@ -643,8 +645,10 @@ FramebufferLayout FrameLayoutFromResolutionScale(u32 res_scale, bool is_secondar
                 Settings::values.upright_screen.GetValue(), 0.62f);
             break;
         case Settings::LayoutOption::AnimalCrossingBottomScreen:
-            width = Core::kScreenBottomWidth * res_scale;
-            height = Core::kScreenBottomHeight * res_scale;
+            // Use the main screen's 5:3 viewport for both displays. SingleFrameLayout
+            // centers the native 4:3 lower image inside that viewport without distortion.
+            width = Core::kScreenTopWidth * res_scale;
+            height = Core::kScreenTopHeight * res_scale;
             if (Settings::values.upright_screen.GetValue()) std::swap(width, height);
             layout = SingleFrameLayout(width, height, true,
                                        Settings::values.upright_screen.GetValue());
