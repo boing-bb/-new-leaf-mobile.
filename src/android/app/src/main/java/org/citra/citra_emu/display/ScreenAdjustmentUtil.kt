@@ -82,20 +82,17 @@ class ScreenAdjustmentUtil(private val context: Context, private val windowManag
         NativeLibrary.updateFramebuffer(NativeLibrary.isPortraitMode())
     }
 
-    // Four touch-friendly views: hide the lower display, show it as a compact
-    // floating panel, enlarge it, or temporarily use it full-screen. All content
-    // remains rendered by the game; no menus are recreated by the Android UI.
+    // New Leaf has three independent presentations: main gameplay, compact map,
+    // and the lower display enlarged into the same 5:3 viewport as the main screen.
     private fun applyAnimalCrossingDisplayMode(refreshRenderer: Boolean = true) {
         val landscapeLayout = when (animalCrossingDisplayMode) {
             1 -> ScreenLayout.ANIMAL_CROSSING_OVERLAY.int
-            2 -> ScreenLayout.ANIMAL_CROSSING_LARGE_OVERLAY.int
-            3 -> ScreenLayout.ANIMAL_CROSSING_BOTTOM_SCREEN.int
+            2 -> ScreenLayout.ANIMAL_CROSSING_BOTTOM_SCREEN.int
             else -> ScreenLayout.SINGLE_SCREEN.int
         }
         val portraitLayout = when (animalCrossingDisplayMode) {
             1 -> PortraitScreenLayout.ANIMAL_CROSSING_OVERLAY.int
-            2 -> PortraitScreenLayout.ANIMAL_CROSSING_LARGE_OVERLAY.int
-            3 -> PortraitScreenLayout.ANIMAL_CROSSING_BOTTOM_SCREEN.int
+            2 -> PortraitScreenLayout.ANIMAL_CROSSING_BOTTOM_SCREEN.int
             else -> PortraitScreenLayout.SINGLE_SCREEN.int
         }
 
@@ -112,13 +109,20 @@ class ScreenAdjustmentUtil(private val context: Context, private val windowManag
         }
     }
 
-    // Cycle hidden -> compact floating panel -> enlarged panel -> lower-screen full view -> hidden.
-    // Returns the active mode for the on-screen control label.
-    fun toggleAnimalCrossingDisplayMode(): Int {
-        if (!isAnimalCrossingNewLeaf(NativeLibrary.getRunningTitleId())) return 0
-        animalCrossingDisplayMode = (animalCrossingDisplayMode + 1) % 4
+    // The map button only toggles the compact map. It never cycles through other modes.
+    fun toggleAnimalCrossingMap(): Boolean {
+        if (!isAnimalCrossingNewLeaf(NativeLibrary.getRunningTitleId())) return false
+        animalCrossingDisplayMode = if (animalCrossingDisplayMode == 1) 0 else 1
         applyAnimalCrossingDisplayMode()
-        return animalCrossingDisplayMode
+        return animalCrossingDisplayMode == 1
+    }
+
+    // The second-screen button toggles the lower display at full viewport size.
+    fun toggleAnimalCrossingBottomScreen(): Boolean {
+        if (!isAnimalCrossingNewLeaf(NativeLibrary.getRunningTitleId())) return false
+        animalCrossingDisplayMode = if (animalCrossingDisplayMode == 2) 0 else 2
+        applyAnimalCrossingDisplayMode()
+        return animalCrossingDisplayMode == 2
     }
 
     fun prepareAnimalCrossingOverlayLayout(titleId: Long) {
