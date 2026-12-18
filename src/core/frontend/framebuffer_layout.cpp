@@ -520,10 +520,14 @@ FramebufferLayout FrameLayoutFromResolutionScale(u32 res_scale, bool is_secondar
             break;
         }
         case Settings::PortraitLayoutOption::PortraitSingleScreen: {
+            const bool swapped = Settings::values.swap_screen.GetValue();
+            // Keep the framebuffer dimensions anchored to the top display even
+            // when the bottom display is selected. With New Leaf's temporary
+            // Stretch aspect mode, both displays occupy the exact same viewport.
             width = Core::kScreenTopWidth * res_scale;
             height = Core::kScreenTopHeight * res_scale;
             if (Settings::values.upright_screen.GetValue()) std::swap(width, height);
-            layout = SingleFrameLayout(width, height, false,
+            layout = SingleFrameLayout(width, height, swapped,
                                        Settings::values.upright_screen.GetValue());
             break;
         }
