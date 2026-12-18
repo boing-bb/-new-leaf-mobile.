@@ -85,7 +85,7 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: New-Leaf-Mobile-v0.1.8
-          path: src/android/app/build/outputs/apk/vanilla/release/New-Leaf-Mobile-v0.1.8.apk
+          name: New-Leaf-Mobile-v0.1.9
+          path: src/android/app/build/outputs/apk/vanilla/release/New-Leaf-Mobile-v0.1.9.apk
           if-no-files-found: error
           retention-days: 14
