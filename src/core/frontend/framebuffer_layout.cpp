@@ -446,16 +446,24 @@ FramebufferLayout AnimalCrossingOverlayFrameLayout(u32 width, u32 height, bool s
         fitted_main.TranslateX((width - fitted_main.GetWidth()) / 2)
             .TranslateY((height - fitted_main.GetHeight()) / 2);
 
+    const u32 margin = std::max(4U, main_screen.GetWidth() / 80U);
     // Size the floating lower screen from the fitted main screen, using one scale
-    // for both axes so its native 4:3 aspect ratio is always preserved.
+    // for both axes so its native aspect ratio is always preserved.
+    const float available_width =
+        static_cast<float>(main_screen.GetWidth() > 2 * margin
+                               ? main_screen.GetWidth() - 2 * margin
+                               : main_screen.GetWidth());
+    const float available_height =
+        static_cast<float>(main_screen.GetHeight() > 2 * margin
+                               ? main_screen.GetHeight() - 2 * margin
+                               : main_screen.GetHeight());
     const float overlay_scale = std::min(
-        static_cast<float>(main_screen.GetHeight()) * size_factor / overlay_native_height,
-        static_cast<float>(main_screen.GetWidth()) / overlay_native_width);
+        available_height * size_factor / overlay_native_height,
+        available_width / overlay_native_width);
     const u32 overlay_width =
         std::max(1U, static_cast<u32>(std::round(overlay_native_width * overlay_scale)));
     const u32 overlay_height =
         std::max(1U, static_cast<u32>(std::round(overlay_native_height * overlay_scale)));
-    const u32 margin = std::max(4U, main_screen.GetWidth() / 80U);
     const Common::Rectangle<u32> overlay_screen{
         main_screen.right - margin - overlay_width,
         main_screen.bottom - margin - overlay_height,
