@@ -155,6 +155,18 @@ FramebufferLayout SeparateWindowsLayout(u32 width, u32 height, bool is_secondary
  */
 FramebufferLayout AndroidSecondaryLayout(u32 width, u32 height);
 
+#ifdef ANDROID
+/**
+ * New Leaf Mobile layout: preserve the native aspect ratio of the main and floating screens.
+ * size_factor controls the lower screen height relative to the main screen height.
+ */
+FramebufferLayout AnimalCrossingOverlayFrameLayout(u32 width, u32 height, bool swapped,
+                                                    bool upright, float size_factor = 0.35f);
+
+/** Fit the native lower display inside the same 5:3 viewport used by the main display. */
+FramebufferLayout AnimalCrossingBottomFullFrameLayout(u32 width, u32 height, bool upright);
+#endif
+
 /**
  * Factory method for constructing a custom FramebufferLayout
  * @param width Window framebuffer width in pixels

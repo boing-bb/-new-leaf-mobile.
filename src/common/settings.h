@@ -52,6 +52,11 @@ enum class LayoutOption : u32 { // Shouldn't these have set numbers to prevent l
 #endif
     HybridScreen,
     CustomLayout,
+#ifdef ANDROID
+    AnimalCrossingOverlay,
+    AnimalCrossingBottomScreen,
+    AnimalCrossingLargeOverlay,
+#endif
 };
 
 enum class InputMappingType : u8 { AllControllers, Guid, GuidPort };
@@ -61,7 +66,13 @@ enum class PortraitLayoutOption : u32 {
     // formerly mobile portrait
     PortraitTopFullWidth,
     PortraitCustomLayout,
-    PortraitOriginal
+    PortraitOriginal,
+#ifdef ANDROID
+    AnimalCrossingOverlay,
+    PortraitSingleScreen,
+    AnimalCrossingBottomScreen,
+    AnimalCrossingLargeOverlay,
+#endif
 };
 
 enum class SecondaryDisplayLayout : u32 {

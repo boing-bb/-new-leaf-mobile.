@@ -45,7 +45,7 @@ enum class IntSetting(
     PORTRAIT_SCREEN_LAYOUT(
         SettingKeys.portrait_layout_option(),
         CitraSettings.SECTION_LAYOUT,
-        PortraitScreenLayout.TOP_FULL_WIDTH.int
+        PortraitScreenLayout.CUSTOM_PORTRAIT_LAYOUT.int
     ),
     SECONDARY_DISPLAY_LAYOUT(
         SettingKeys.secondary_display_layout(),
@@ -60,17 +60,17 @@ enum class IntSetting(
         CitraSettings.SECTION_LAYOUT,
         480
     ),
-    PORTRAIT_BOTTOM_X(SettingKeys.custom_portrait_bottom_x(), CitraSettings.SECTION_LAYOUT, 80),
-    PORTRAIT_BOTTOM_Y(SettingKeys.custom_portrait_bottom_y(), CitraSettings.SECTION_LAYOUT, 480),
+    PORTRAIT_BOTTOM_X(SettingKeys.custom_portrait_bottom_x(), CitraSettings.SECTION_LAYOUT, 560),
+    PORTRAIT_BOTTOM_Y(SettingKeys.custom_portrait_bottom_y(), CitraSettings.SECTION_LAYOUT, 300),
     PORTRAIT_BOTTOM_WIDTH(
         SettingKeys.custom_portrait_bottom_width(),
         CitraSettings.SECTION_LAYOUT,
-        640
+        220
     ),
     PORTRAIT_BOTTOM_HEIGHT(
         SettingKeys.custom_portrait_bottom_height(),
         CitraSettings.SECTION_LAYOUT,
-        480
+        165
     ),
     AUDIO_INPUT_TYPE(SettingKeys.input_type(), CitraSettings.SECTION_AUDIO, 0),
     CPU_CLOCK_SPEED(SettingKeys.cpu_clock_percentage(), CitraSettings.SECTION_CORE, 100),

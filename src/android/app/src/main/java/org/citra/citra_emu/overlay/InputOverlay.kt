@@ -31,6 +31,7 @@ import org.citra.citra_emu.CitraApplication
 import org.citra.citra_emu.NativeLibrary
 import org.citra.citra_emu.R
 import org.citra.citra_emu.features.input.Hotkey
+import org.citra.citra_emu.display.ScreenAdjustmentUtil
 import org.citra.citra_emu.features.settings.model.BooleanSetting
 import org.citra.citra_emu.features.settings.model.CitraSettings
 import org.citra.citra_emu.utils.ComboHelper
@@ -448,8 +449,8 @@ class InputOverlay(context: Context?, attrs: AttributeSet?) :
             overlayButtons.add(
                 initializeOverlayButton(
                     context,
-                    R.drawable.button_a,
-                    R.drawable.button_a_pressed,
+                    R.drawable.new_leaf_button_a,
+                    R.drawable.new_leaf_button_a_pressed,
                     NativeLibrary.ButtonType.BUTTON_A,
                     orientation
                 )
@@ -459,8 +460,8 @@ class InputOverlay(context: Context?, attrs: AttributeSet?) :
             overlayButtons.add(
                 initializeOverlayButton(
                     context,
-                    R.drawable.button_b,
-                    R.drawable.button_b_pressed,
+                    R.drawable.new_leaf_button_b,
+                    R.drawable.new_leaf_button_b_pressed,
                     NativeLibrary.ButtonType.BUTTON_B,
                     orientation
                 )
@@ -470,8 +471,8 @@ class InputOverlay(context: Context?, attrs: AttributeSet?) :
             overlayButtons.add(
                 initializeOverlayButton(
                     context,
-                    R.drawable.button_x,
-                    R.drawable.button_x_pressed,
+                    R.drawable.new_leaf_button_x,
+                    R.drawable.new_leaf_button_x_pressed,
                     NativeLibrary.ButtonType.BUTTON_X,
                     orientation
                 )
@@ -481,8 +482,8 @@ class InputOverlay(context: Context?, attrs: AttributeSet?) :
             overlayButtons.add(
                 initializeOverlayButton(
                     context,
-                    R.drawable.button_y,
-                    R.drawable.button_y_pressed,
+                    R.drawable.new_leaf_button_y,
+                    R.drawable.new_leaf_button_y_pressed,
                     NativeLibrary.ButtonType.BUTTON_Y,
                     orientation
                 )
@@ -492,8 +493,8 @@ class InputOverlay(context: Context?, attrs: AttributeSet?) :
             overlayButtons.add(
                 initializeOverlayButton(
                     context,
-                    R.drawable.button_l,
-                    R.drawable.button_l_pressed,
+                    R.drawable.new_leaf_l,
+                    R.drawable.new_leaf_l_pressed,
                     NativeLibrary.ButtonType.TRIGGER_L,
                     orientation
                 )
@@ -503,8 +504,8 @@ class InputOverlay(context: Context?, attrs: AttributeSet?) :
             overlayButtons.add(
                 initializeOverlayButton(
                     context,
-                    R.drawable.button_r,
-                    R.drawable.button_r_pressed,
+                    R.drawable.new_leaf_r,
+                    R.drawable.new_leaf_r_pressed,
                     NativeLibrary.ButtonType.TRIGGER_R,
                     orientation
                 )
@@ -514,8 +515,8 @@ class InputOverlay(context: Context?, attrs: AttributeSet?) :
             overlayButtons.add(
                 initializeOverlayButton(
                     context,
-                    R.drawable.button_zl,
-                    R.drawable.button_zl_pressed,
+                    R.drawable.new_leaf_zl,
+                    R.drawable.new_leaf_zl_pressed,
                     NativeLibrary.ButtonType.BUTTON_ZL,
                     orientation
                 )
@@ -525,8 +526,8 @@ class InputOverlay(context: Context?, attrs: AttributeSet?) :
             overlayButtons.add(
                 initializeOverlayButton(
                     context,
-                    R.drawable.button_zr,
-                    R.drawable.button_zr_pressed,
+                    R.drawable.new_leaf_zr,
+                    R.drawable.new_leaf_zr_pressed,
                     NativeLibrary.ButtonType.BUTTON_ZR,
                     orientation
                 )
@@ -558,9 +559,9 @@ class InputOverlay(context: Context?, attrs: AttributeSet?) :
             overlayDpads.add(
                 initializeOverlayDpad(
                     context,
-                    R.drawable.dpad,
-                    R.drawable.dpad_pressed_one_direction,
-                    R.drawable.dpad_pressed_two_directions,
+                    R.drawable.new_leaf_dpad,
+                    R.drawable.new_leaf_dpad_pressed_one_direction,
+                    R.drawable.new_leaf_dpad_pressed_two_directions,
                     NativeLibrary.ButtonType.DPAD_UP,
                     NativeLibrary.ButtonType.DPAD_DOWN,
                     NativeLibrary.ButtonType.DPAD_LEFT,
@@ -573,9 +574,9 @@ class InputOverlay(context: Context?, attrs: AttributeSet?) :
             overlayJoysticks.add(
                 initializeOverlayJoystick(
                     context,
-                    R.drawable.stick_main_range,
-                    R.drawable.stick_main,
-                    R.drawable.stick_main_pressed,
+                    R.drawable.new_leaf_joystick_range,
+                    R.drawable.new_leaf_joystick,
+                    R.drawable.new_leaf_joystick_pressed,
                     NativeLibrary.ButtonType.STICK_LEFT,
                     orientation
                 )
@@ -605,7 +606,9 @@ class InputOverlay(context: Context?, attrs: AttributeSet?) :
             )
         }
 
-        if (preferences.getBoolean("buttonToggle14", false)) {
+        if (preferences.getBoolean("buttonToggle14", false) &&
+            !ScreenAdjustmentUtil.isAnimalCrossingNewLeaf(NativeLibrary.getRunningTitleId())
+        ) {
             overlayButtons.add(
                 initializeOverlayButton(
                     context,
@@ -640,6 +643,50 @@ class InputOverlay(context: Context?, attrs: AttributeSet?) :
                 )
             )
         }
+    }
+
+    // Set a one-time mobile layout for New Leaf without changing the standard control editor.
+    fun configureAnimalCrossingControls() {
+        // Never overwrite a control layout that existed before this New Leaf setup.
+        // Existing Azahar installs already have OverlayInit=true, so do not gate this migration
+        // on first-run defaults. Apply the New Leaf touch layout once, then preserve user edits.
+        if (preferences.getBoolean("NewLeafControlsConfigured", false)) return
+        val portrait = resources.configuration.orientation == Configuration.ORIENTATION_PORTRAIT
+        val suffix = if (portrait) "-Portrait" else ""
+        val maxX = width.toFloat()
+        val maxY = height.toFloat()
+        if (maxX <= 0f || maxY <= 0f) return
+
+        val editor = preferences.edit()
+        fun place(button: Int, x: Float, y: Float) {
+            editor.putFloat("$button$suffix-X", maxX * x)
+            editor.putFloat("$button$suffix-Y", maxY * y)
+        }
+        // Coordinates are the drawable's top-left corner, not its center.
+        // Keep the right-side controls inside the display bounds on every aspect ratio.
+        if (portrait) {
+            place(NativeLibrary.ButtonType.BUTTON_A, 0.82f, 0.73f)
+            place(NativeLibrary.ButtonType.BUTTON_B, 0.70f, 0.83f)
+            place(NativeLibrary.ButtonType.BUTTON_X, 0.70f, 0.63f)
+            place(NativeLibrary.ButtonType.BUTTON_Y, 0.58f, 0.73f)
+            place(NativeLibrary.ButtonType.TRIGGER_L, 0.08f, 0.05f)
+            place(NativeLibrary.ButtonType.BUTTON_ZL, 0.08f, 0.16f)
+            place(NativeLibrary.ButtonType.BUTTON_ZR, 0.78f, 0.16f)
+            place(NativeLibrary.ButtonType.TRIGGER_R, 0.78f, 0.05f)
+        } else {
+            place(NativeLibrary.ButtonType.BUTTON_A, 0.84f, 0.60f)
+            place(NativeLibrary.ButtonType.BUTTON_B, 0.73f, 0.70f)
+            place(NativeLibrary.ButtonType.BUTTON_X, 0.73f, 0.50f)
+            place(NativeLibrary.ButtonType.BUTTON_Y, 0.62f, 0.60f)
+            place(NativeLibrary.ButtonType.TRIGGER_L, 0.05f, 0.05f)
+            place(NativeLibrary.ButtonType.BUTTON_ZL, 0.05f, 0.17f)
+            place(NativeLibrary.ButtonType.BUTTON_ZR, 0.78f, 0.17f)
+            place(NativeLibrary.ButtonType.TRIGGER_R, 0.78f, 0.05f)
+        }
+        editor.putBoolean("buttonToggle6", true)
+        editor.putBoolean("buttonToggle7", true)
+        editor.putBoolean("NewLeafControlsConfigured", true).apply()
+        refreshControls()
     }
 
     fun refreshControls() {
@@ -1188,13 +1235,13 @@ class InputOverlay(context: Context?, attrs: AttributeSet?) :
 
                 else -> 0.11f
             }
-            scale *= (preferences.getInt("controlScale", 50) + 50).toFloat()
+            scale *= (preferences.getInt("controlScale", 55) + 50).toFloat()
             scale /= 100f
 
-            scale *= (preferences.getInt("controlScale-$buttonId", 50) + 50).toFloat()
+            scale *= (preferences.getInt("controlScale-$buttonId", 55) + 50).toFloat()
             scale /= 100f
 
-            val opacity: Int = preferences.getInt("controlOpacity", 50) * 255 / 100
+            val opacity: Int = preferences.getInt("controlOpacity", 42) * 255 / 100
 
             // Initialize the InputOverlayDrawableButton.
             val defaultStateBitmap = getBitmap(context, defaultResId, scale)
@@ -1328,7 +1375,7 @@ class InputOverlay(context: Context?, attrs: AttributeSet?) :
             scale *= (preferences.getInt("controlScale", 50) + 50).toFloat()
             scale /= 100f
 
-            scale *= (preferences.getInt("controlScale-$joystick", 50) + 50).toFloat()
+            scale *= (preferences.getInt("controlScale-$joystick", 55) + 50).toFloat()
             scale /= 100f
 
             val opacity: Int = preferences.getInt("controlOpacity", 50) * 255 / 100

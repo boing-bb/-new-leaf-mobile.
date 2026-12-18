@@ -208,6 +208,9 @@ object NativeLibrary {
      */
     external fun getRunningTitleId(): Long
 
+    /** Returns the latest read-only Welcome amiibo USA 1.5 inventory bytes, or an empty array. */
+    external fun getNewLeafInventorySnapshot(): ByteArray
+
     /**
      * Returns the performance stats for the current game
      */

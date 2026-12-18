@@ -11,7 +11,10 @@ enum class ScreenLayout(val int: Int) {
     LARGE_SCREEN(2),
     SIDE_SCREEN(3),
     HYBRID_SCREEN(4),
-    CUSTOM_LAYOUT(5);
+    CUSTOM_LAYOUT(5),
+    ANIMAL_CROSSING_OVERLAY(6),
+    ANIMAL_CROSSING_BOTTOM_SCREEN(7),
+    ANIMAL_CROSSING_LARGE_OVERLAY(8);
 
     companion object {
         fun from(int: Int): ScreenLayout = entries.firstOrNull { it.int == int } ?: LARGE_SCREEN
@@ -37,7 +40,11 @@ enum class PortraitScreenLayout(val int: Int) {
     // These must match what is defined in src/common/settings.h
     TOP_FULL_WIDTH(0),
     CUSTOM_PORTRAIT_LAYOUT(1),
-    ORIGINAL(2);
+    ORIGINAL(2),
+    ANIMAL_CROSSING_OVERLAY(3),
+    SINGLE_SCREEN(4),
+    ANIMAL_CROSSING_BOTTOM_SCREEN(5),
+    ANIMAL_CROSSING_LARGE_OVERLAY(6);
 
     companion object {
         fun from(int: Int): PortraitScreenLayout =

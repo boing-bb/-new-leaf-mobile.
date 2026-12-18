@@ -422,6 +422,95 @@ FramebufferLayout CustomFrameLayout(u32 width, u32 height, bool is_swapped, bool
     }
 }
 
+#ifdef ANDROID
+// Draw the lower 3DS display as a small, touchable panel over the main display.
+// The main display is fitted to the real window aspect ratio; neither screen is stretched.
+FramebufferLayout AnimalCrossingOverlayFrameLayout(u32 width, u32 height, bool swapped,
+                                                    bool upright, float size_factor) {
+    ASSERT(width > 0);
+    ASSERT(height > 0);
+    if (upright) {
+        std::swap(width, height);
+    }
+
+    FramebufferLayout res{width, height, true, true, {}, {}, !upright};
+    const u32 main_native_width = swapped ? Core::kScreenBottomWidth : Core::kScreenTopWidth;
+    const u32 main_native_height = swapped ? Core::kScreenBottomHeight : Core::kScreenTopHeight;
+    const u32 overlay_native_width = swapped ? Core::kScreenTopWidth : Core::kScreenBottomWidth;
+    const u32 overlay_native_height = swapped ? Core::kScreenTopHeight : Core::kScreenBottomHeight;
+
+    const Common::Rectangle<u32> window_area{0, 0, width, height};
+    const Common::Rectangle<u32> native_main{0, 0, main_native_width, main_native_height};
+    const auto fitted_main = MaxRectangle(window_area, native_main);
+    const Common::Rectangle<u32> main_screen =
+        fitted_main.TranslateX((width - fitted_main.GetWidth()) / 2)
+            .TranslateY((height - fitted_main.GetHeight()) / 2);
+
+    const u32 margin = std::max(4U, main_screen.GetWidth() / 80U);
+    // Size the floating lower screen from the fitted main screen, using one scale
+    // for both axes so its native aspect ratio is always preserved.
+    const float available_width =
+        static_cast<float>(main_screen.GetWidth() > 2 * margin
+                               ? main_screen.GetWidth() - 2 * margin
+                               : main_screen.GetWidth());
+    const float available_height =
+        static_cast<float>(main_screen.GetHeight() > 2 * margin
+                               ? main_screen.GetHeight() - 2 * margin
+                               : main_screen.GetHeight());
+    const float overlay_scale = std::min(
+        available_height * size_factor / overlay_native_height,
+        available_width / overlay_native_width);
+    const u32 overlay_width =
+        std::max(1U, static_cast<u32>(std::round(overlay_native_width * overlay_scale)));
+    const u32 overlay_height =
+        std::max(1U, static_cast<u32>(std::round(overlay_native_height * overlay_scale)));
+    const Common::Rectangle<u32> overlay_screen{
+        main_screen.right - margin - overlay_width,
+        main_screen.bottom - margin - overlay_height,
+        main_screen.right - margin,
+        main_screen.bottom - margin};
+
+    if (swapped) {
+        res.bottom_screen = main_screen;
+        res.top_screen = overlay_screen;
+    } else {
+        res.top_screen = main_screen;
+        res.bottom_screen = overlay_screen;
+    }
+    if (upright) return reverseLayout(res);
+    return res;
+}
+
+// Full-screen lower display: keep the same outer 5:3 viewport as the main screen,
+// while fitting the native 4:3 image into it. This deliberately ignores the global
+// stretch-aspect setting so the lower screen can never be distorted.
+FramebufferLayout AnimalCrossingBottomFullFrameLayout(u32 width, u32 height, bool upright) {
+    ASSERT(width > 0);
+    ASSERT(height > 0);
+    if (upright) {
+        std::swap(width, height);
+    }
+
+    FramebufferLayout res{width, height, false, true, {}, {}, !upright};
+    const Common::Rectangle<u32> window_area{0, 0, width, height};
+    const Common::Rectangle<u32> native_bottom{0, 0, Core::kScreenBottomWidth,
+                                                Core::kScreenBottomHeight};
+    const auto fitted_bottom = MaxRectangle(window_area, native_bottom);
+    const auto centered_bottom =
+        fitted_bottom.TranslateX((width - fitted_bottom.GetWidth()) / 2)
+            .TranslateY((height - fitted_bottom.GetHeight()) / 2);
+    // Keep the top-screen rectangle as the canonical outer viewport even though
+    // it is disabled. FramebufferLayout::GetScalingRatio() derives the render scale
+    // from top_screen, so assigning the smaller 4:3 bottom rectangle here would
+    // change the framebuffer scale when switching displays.
+    res.top_screen = window_area;
+    res.bottom_screen = centered_bottom;
+
+    if (upright) return reverseLayout(res);
+    return res;
+}
+#endif
+
 FramebufferLayout FrameLayoutFromResolutionScale(u32 res_scale, bool is_secondary,
                                                  bool is_portrait) {
     u32 width, height, gap;
@@ -459,6 +548,44 @@ FramebufferLayout FrameLayoutFromResolutionScale(u32 res_scale, bool is_secondar
             height = (Core::kScreenTopHeight + Core::kScreenBottomHeight) * res_scale;
             layout = PortraitOriginalLayout(width, height, Settings::values.swap_screen.GetValue());
             break;
+#ifdef ANDROID
+        case Settings::PortraitLayoutOption::AnimalCrossingOverlay: {
+            const bool swapped = Settings::values.swap_screen.GetValue();
+            width = (swapped ? Core::kScreenBottomWidth : Core::kScreenTopWidth) * res_scale;
+            height = (swapped ? Core::kScreenBottomHeight : Core::kScreenTopHeight) * res_scale;
+            if (Settings::values.upright_screen.GetValue()) std::swap(width, height);
+            layout = AnimalCrossingOverlayFrameLayout(
+                width, height, swapped, Settings::values.upright_screen.GetValue());
+            break;
+        }
+        case Settings::PortraitLayoutOption::AnimalCrossingLargeOverlay: {
+            const bool swapped = Settings::values.swap_screen.GetValue();
+            width = (swapped ? Core::kScreenBottomWidth : Core::kScreenTopWidth) * res_scale;
+            height = (swapped ? Core::kScreenBottomHeight : Core::kScreenTopHeight) * res_scale;
+            if (Settings::values.upright_screen.GetValue()) std::swap(width, height);
+            layout = AnimalCrossingOverlayFrameLayout(
+                width, height, swapped, Settings::values.upright_screen.GetValue(), 0.62f);
+            break;
+        }
+        case Settings::PortraitLayoutOption::PortraitSingleScreen: {
+            width = Core::kScreenTopWidth * res_scale;
+            height = Core::kScreenTopHeight * res_scale;
+            if (Settings::values.upright_screen.GetValue()) std::swap(width, height);
+            layout = SingleFrameLayout(width, height, false,
+                                       Settings::values.upright_screen.GetValue());
+            break;
+        }
+        case Settings::PortraitLayoutOption::AnimalCrossingBottomScreen: {
+            // Keep the same 5:3 outer viewport as the main display. The native
+            // 4:3 lower image is fitted inside it with letterboxing, never stretched.
+            width = Core::kScreenTopWidth * res_scale;
+            height = Core::kScreenTopHeight * res_scale;
+            if (Settings::values.upright_screen.GetValue()) std::swap(width, height);
+            layout = AnimalCrossingBottomFullFrameLayout(
+                width, height, Settings::values.upright_screen.GetValue());
+            break;
+        }
+#endif
         }
     } else {
         auto layout_option = Settings::values.layout_option.GetValue();
@@ -525,6 +652,37 @@ FramebufferLayout FrameLayoutFromResolutionScale(u32 res_scale, bool is_secondar
                                       Settings::values.small_screen_position.GetValue());
             break;
         }
+#ifdef ANDROID
+        case Settings::LayoutOption::AnimalCrossingOverlay:
+            width = (Settings::values.swap_screen.GetValue() ? Core::kScreenBottomWidth
+                                                             : Core::kScreenTopWidth) * res_scale;
+            height = (Settings::values.swap_screen.GetValue() ? Core::kScreenBottomHeight
+                                                              : Core::kScreenTopHeight) * res_scale;
+            if (Settings::values.upright_screen.GetValue()) std::swap(width, height);
+            layout = AnimalCrossingOverlayFrameLayout(
+                width, height, Settings::values.swap_screen.GetValue(),
+                Settings::values.upright_screen.GetValue());
+            break;
+        case Settings::LayoutOption::AnimalCrossingLargeOverlay:
+            width = (Settings::values.swap_screen.GetValue() ? Core::kScreenBottomWidth
+                                                             : Core::kScreenTopWidth) * res_scale;
+            height = (Settings::values.swap_screen.GetValue() ? Core::kScreenBottomHeight
+                                                              : Core::kScreenTopHeight) * res_scale;
+            if (Settings::values.upright_screen.GetValue()) std::swap(width, height);
+            layout = AnimalCrossingOverlayFrameLayout(
+                width, height, Settings::values.swap_screen.GetValue(),
+                Settings::values.upright_screen.GetValue(), 0.62f);
+            break;
+        case Settings::LayoutOption::AnimalCrossingBottomScreen:
+            // Use the main screen's 5:3 viewport for both displays. SingleFrameLayout
+            // centers the native 4:3 lower image inside that viewport without distortion.
+            width = Core::kScreenTopWidth * res_scale;
+            height = Core::kScreenTopHeight * res_scale;
+            if (Settings::values.upright_screen.GetValue()) std::swap(width, height);
+            layout = AnimalCrossingBottomFullFrameLayout(
+                width, height, Settings::values.upright_screen.GetValue());
+            break;
+#endif
         case Settings::LayoutOption::SideScreen:
             width = (Core::kScreenTopWidth + Core::kScreenBottomWidth) * res_scale + gap;
             height = Core::kScreenTopHeight * res_scale;
@@ -769,3 +927,7 @@ float FramebufferLayout::GetAspectRatioValue(Settings::AspectRatio aspect_ratio)
 }
 
 } // namespace Layout
+
+// New Leaf Mobile v0.1.9: keep the outer viewport stable while fitting the lower 4:3 screen.
+
+// CI retrigger for New Leaf Mobile v0.1.9 validation.

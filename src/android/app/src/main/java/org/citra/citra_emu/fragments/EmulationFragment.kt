@@ -29,6 +29,7 @@ import android.view.SurfaceHolder
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
+import android.widget.LinearLayout
 import android.widget.PopupMenu
 import android.widget.TextView
 import android.widget.Toast
@@ -159,12 +160,13 @@ class EmulationFragment :
 
         // So this fragment doesn't restart on configuration changes; i.e. rotation.
         retainInstance = true
-        emulationState = EmulationState(launchPath)
         screenAdjustmentUtil =
             ScreenAdjustmentUtil(
                 requireContext(),
                 requireActivity().windowManager
             )
+        screenAdjustmentUtil.prepareAnimalCrossingOverlayLayout(game.titleId)
+        emulationState = EmulationState(launchPath)
         EmulationLifecycleUtil.addPauseResumeHook(onPause)
         EmulationLifecycleUtil.addShutdownHook(onShutdown)
     }
@@ -182,6 +184,10 @@ class EmulationFragment :
         _binding = FragmentEmulationBinding.inflate(inflater)
         binding.inGameMenu.menu.findItem(R.id.menu_secondary_screen_layout).isVisible =
             emulationActivity.secondaryDisplayManager.availableDisplays.isNotEmpty()
+        // New Leaf Mobile keeps the top gameplay display primary; screen swapping would
+        // replace the intended single-screen experience with the lower display.
+        binding.inGameMenu.menu.findItem(R.id.menu_swap_screens).isVisible =
+            !ScreenAdjustmentUtil.isAnimalCrossingNewLeaf(game.titleId)
         binding.inGameMenu.menu.findItem(R.id.menu_landscape_screen_layout).isVisible =
             CitraApplication.appContext.resources.configuration.orientation !=
             Configuration.ORIENTATION_PORTRAIT
@@ -199,6 +205,30 @@ class EmulationFragment :
             return
         }
         binding.surfaceEmulation.holder.addCallback(this)
+        if (ScreenAdjustmentUtil.isAnimalCrossingNewLeaf(game.titleId)) {
+            binding.newLeafScreenToggle.visibility = View.VISIBLE
+            binding.newLeafBottomScreenToggle.visibility = View.VISIBLE
+
+            binding.newLeafScreenToggle.setOnClickListener {
+                val mapVisible = screenAdjustmentUtil.toggleAnimalCrossingMap()
+                binding.newLeafScreenToggle.isSelected = mapVisible
+                binding.newLeafScreenToggle.alpha = if (mapVisible) 1.0f else 0.88f
+                binding.newLeafBottomScreenToggle.isSelected = false
+                binding.newLeafBottomScreenToggle.alpha = 0.88f
+            }
+
+            binding.newLeafBottomScreenToggle.setOnClickListener {
+                val bottomVisible = screenAdjustmentUtil.toggleAnimalCrossingBottomScreen()
+                binding.newLeafBottomScreenToggle.isSelected = bottomVisible
+                binding.newLeafBottomScreenToggle.alpha = if (bottomVisible) 1.0f else 0.88f
+                binding.newLeafScreenToggle.isSelected = false
+                binding.newLeafScreenToggle.alpha = 0.88f
+            }
+
+            binding.surfaceInputOverlay.post {
+                binding.surfaceInputOverlay.configureAnimalCrossingControls()
+            }
+        }
         binding.doneControlConfig.setOnClickListener {
             binding.doneControlConfig.visibility = View.GONE
             binding.surfaceInputOverlay.setIsInEditMode(false)
@@ -491,6 +521,7 @@ class EmulationFragment :
                 repeatOnLifecycle(Lifecycle.State.CREATED) {
                     emulationViewModel.emulationStarted.collectLatest { started ->
                         if (started) {
+                            screenAdjustmentUtil.onAnimalCrossingEmulationStarted(game.titleId)
                             ViewUtils.hideView(binding.loadingIndicator)
                             ViewUtils.showView(binding.surfaceInputOverlay)
                             binding.inGameMenu.menu.findItem(R.id.menu_emulation_savestates)
@@ -572,6 +603,9 @@ class EmulationFragment :
     override fun onDestroy() {
         if (::emulationState.isInitialized && requireActivity().isFinishing) {
             emulationState.stop()
+            if (::screenAdjustmentUtil.isInitialized) {
+                screenAdjustmentUtil.restoreAnimalCrossingDisplayLayout()
+            }
         }
         EmulationLifecycleUtil.removeHook(onPause)
         EmulationLifecycleUtil.removeHook(onShutdown)

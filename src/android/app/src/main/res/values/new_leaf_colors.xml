@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- New Leaf Mobile: calm leaf green, warm cream, and natural wood accents. -->
+    <color name="new_leaf_primary">#477A4B</color>
+    <color name="new_leaf_onPrimary">#FFFFFF</color>
+    <color name="new_leaf_primaryContainer">#D0E8C9</color>
+    <color name="new_leaf_onPrimaryContainer">#102B16</color>
+    <color name="new_leaf_secondary">#806B4E</color>
+    <color name="new_leaf_onSecondary">#FFFFFF</color>
+    <color name="new_leaf_secondaryContainer">#F1E2C8</color>
+    <color name="new_leaf_onSecondaryContainer">#2B2114</color>
+    <color name="new_leaf_tertiary">#557B73</color>
+    <color name="new_leaf_onTertiary">#FFFFFF</color>
+    <color name="new_leaf_tertiaryContainer">#D2E9E2</color>
+    <color name="new_leaf_onTertiaryContainer">#12332C</color>
+    <color name="new_leaf_cream">#F7F2E5</color>
+    <color name="new_leaf_background">#F7F2E5</color>
+    <color name="new_leaf_onBackground">#24271F</color>
+    <color name="new_leaf_surface">#F7F2E5</color>
+    <color name="new_leaf_onSurface">#24271F</color>
+    <color name="new_leaf_surfaceVariant">#E9E2D3</color>
+    <color name="new_leaf_onSurfaceVariant">#4C4A40</color>
+    <color name="new_leaf_outline">#7B796D</color>
+    <color name="new_leaf_inverseOnSurface">#F2F0E8</color>
+    <color name="new_leaf_inverseSurface">#30332C</color>
+    <color name="new_leaf_inversePrimary">#B5D9AC</color>
+</resources>
