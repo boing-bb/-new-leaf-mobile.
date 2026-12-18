@@ -424,33 +424,44 @@ FramebufferLayout CustomFrameLayout(u32 width, u32 height, bool is_swapped, bool
 
 #ifdef ANDROID
 // Draw the lower 3DS display as a small, touchable panel over the main display.
-// It is enlarged to full screen while the player uses the pocket/inventory screen.
-static FramebufferLayout AnimalCrossingOverlayFrameLayout(u32 width, u32 height, bool swapped,
-                                                          bool upright, float size_factor = 0.35f) {
+// The main display is fitted to the real window aspect ratio; neither screen is stretched.
+FramebufferLayout AnimalCrossingOverlayFrameLayout(u32 width, u32 height, bool swapped,
+                                                    bool upright, float size_factor) {
     ASSERT(width > 0);
     ASSERT(height > 0);
     if (upright) {
         std::swap(width, height);
     }
+
     FramebufferLayout res{width, height, true, true, {}, {}, !upright};
     const u32 main_native_width = swapped ? Core::kScreenBottomWidth : Core::kScreenTopWidth;
     const u32 main_native_height = swapped ? Core::kScreenBottomHeight : Core::kScreenTopHeight;
     const u32 overlay_native_width = swapped ? Core::kScreenTopWidth : Core::kScreenBottomWidth;
     const u32 overlay_native_height = swapped ? Core::kScreenTopHeight : Core::kScreenBottomHeight;
-    // Keep the lower screen at 35% of the main screen's height, preserving its native aspect ratio.
-    const float overlay_width_ratio =
-        std::min(size_factor, static_cast<float>(overlay_native_width) / main_native_width * size_factor);
-    const float overlay_height_ratio =
-        std::min(size_factor, static_cast<float>(overlay_native_height) / main_native_height * size_factor);
-    const u32 overlay_width = static_cast<u32>(width * overlay_width_ratio);
-    const u32 overlay_height = static_cast<u32>(height * overlay_height_ratio);
-    const u32 margin = std::max(4U, width / 80U);
-    const Common::Rectangle<u32> main_screen{0, 0, width, height};
-    // Match the New Leaf single-screen reference: keep the map floating at
-    // the bottom-right corner of the main 4:3 gameplay view.
-    const Common::Rectangle<u32> overlay_screen{width - margin - overlay_width,
-                                                height - margin - overlay_height,
-                                                width - margin, height - margin};
+
+    const Common::Rectangle<u32> window_area{0, 0, width, height};
+    const Common::Rectangle<u32> native_main{0, 0, main_native_width, main_native_height};
+    const auto fitted_main = MaxRectangle(window_area, native_main);
+    const Common::Rectangle<u32> main_screen =
+        fitted_main.TranslateX((width - fitted_main.GetWidth()) / 2)
+            .TranslateY((height - fitted_main.GetHeight()) / 2);
+
+    // Size the floating lower screen from the fitted main screen, using one scale
+    // for both axes so its native 4:3 aspect ratio is always preserved.
+    const float overlay_scale = std::min(
+        static_cast<float>(main_screen.GetHeight()) * size_factor / overlay_native_height,
+        static_cast<float>(main_screen.GetWidth()) / overlay_native_width);
+    const u32 overlay_width =
+        std::max(1U, static_cast<u32>(std::round(overlay_native_width * overlay_scale)));
+    const u32 overlay_height =
+        std::max(1U, static_cast<u32>(std::round(overlay_native_height * overlay_scale)));
+    const u32 margin = std::max(4U, main_screen.GetWidth() / 80U);
+    const Common::Rectangle<u32> overlay_screen{
+        main_screen.right - margin - overlay_width,
+        main_screen.bottom - margin - overlay_height,
+        main_screen.right - margin,
+        main_screen.bottom - margin};
+
     if (swapped) {
         res.bottom_screen = main_screen;
         res.top_screen = overlay_screen;
