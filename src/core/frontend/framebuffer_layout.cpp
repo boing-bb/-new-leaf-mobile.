@@ -499,8 +499,11 @@ FramebufferLayout AnimalCrossingBottomFullFrameLayout(u32 width, u32 height, boo
     const auto centered_bottom =
         fitted_bottom.TranslateX((width - fitted_bottom.GetWidth()) / 2)
             .TranslateY((height - fitted_bottom.GetHeight()) / 2);
-    // Keep an innocuous valid rectangle for the disabled top screen as well.
-    res.top_screen = centered_bottom;
+    // Keep the top-screen rectangle as the canonical outer viewport even though
+    // it is disabled. FramebufferLayout::GetScalingRatio() derives the render scale
+    // from top_screen, so assigning the smaller 4:3 bottom rectangle here would
+    // change the framebuffer scale when switching displays.
+    res.top_screen = window_area;
     res.bottom_screen = centered_bottom;
 
     if (upright) return reverseLayout(res);
