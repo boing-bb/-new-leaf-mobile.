@@ -520,10 +520,11 @@ FramebufferLayout FrameLayoutFromResolutionScale(u32 res_scale, bool is_secondar
             break;
         }
         case Settings::PortraitLayoutOption::PortraitSingleScreen: {
-            width = Core::kScreenTopWidth * res_scale;
-            height = Core::kScreenTopHeight * res_scale;
+            const bool swapped = Settings::values.swap_screen.GetValue();
+            width = (swapped ? Core::kScreenBottomWidth : Core::kScreenTopWidth) * res_scale;
+            height = (swapped ? Core::kScreenBottomHeight : Core::kScreenTopHeight) * res_scale;
             if (Settings::values.upright_screen.GetValue()) std::swap(width, height);
-            layout = SingleFrameLayout(width, height, false,
+            layout = SingleFrameLayout(width, height, swapped,
                                        Settings::values.upright_screen.GetValue());
             break;
         }
