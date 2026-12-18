@@ -207,21 +207,24 @@ class EmulationFragment :
         binding.surfaceEmulation.holder.addCallback(this)
         if (ScreenAdjustmentUtil.isAnimalCrossingNewLeaf(game.titleId)) {
             binding.newLeafScreenToggle.visibility = View.VISIBLE
+            binding.newLeafBottomScreenToggle.visibility = View.VISIBLE
+
             binding.newLeafScreenToggle.setOnClickListener {
-                val displayMode = screenAdjustmentUtil.toggleAnimalCrossingDisplayMode()
-                binding.newLeafScreenToggle.text = when (displayMode) {
-                    0 -> "MAPA"
-                    1 -> "AMPLIAR"
-                    2 -> "ABRIR TELA"
-                    else -> "VOLTAR AO JOGO"
-                }
-                binding.newLeafScreenToggle.contentDescription = when (displayMode) {
-                    0 -> "Mostrar a tela inferior como painel flutuante"
-                    1 -> "Ampliar o painel flutuante da tela inferior"
-                    2 -> "Abrir a tela inferior em tela cheia para usar os menus originais"
-                    else -> "Ocultar a tela inferior e voltar ao jogo"
-                }
+                val mapVisible = screenAdjustmentUtil.toggleAnimalCrossingMap()
+                binding.newLeafScreenToggle.isSelected = mapVisible
+                binding.newLeafScreenToggle.alpha = if (mapVisible) 1.0f else 0.88f
+                binding.newLeafBottomScreenToggle.isSelected = false
+                binding.newLeafBottomScreenToggle.alpha = 0.88f
             }
+
+            binding.newLeafBottomScreenToggle.setOnClickListener {
+                val bottomVisible = screenAdjustmentUtil.toggleAnimalCrossingBottomScreen()
+                binding.newLeafBottomScreenToggle.isSelected = bottomVisible
+                binding.newLeafBottomScreenToggle.alpha = if (bottomVisible) 1.0f else 0.88f
+                binding.newLeafScreenToggle.isSelected = false
+                binding.newLeafScreenToggle.alpha = 0.88f
+            }
+
             binding.surfaceInputOverlay.post {
                 binding.surfaceInputOverlay.configureAnimalCrossingControls()
             }
