@@ -447,12 +447,11 @@ static FramebufferLayout AnimalCrossingOverlayFrameLayout(u32 width, u32 height,
                                                      main_native_height};
     // Fit the primary display to its native aspect ratio instead of stretching it
     // across ultrawide phone surfaces. Center the unused space as letterboxing.
+    const auto fitted_main_screen = MaxRectangle(screen_window_area, main_native_screen);
     const Common::Rectangle<u32> main_screen =
-        MaxRectangle(screen_window_area, main_native_screen)
-            .TranslateX((width - MaxRectangle(screen_window_area, main_native_screen).GetWidth()) /
-                        2)
-            .TranslateY((height - MaxRectangle(screen_window_area, main_native_screen).GetHeight()) /
-                        2);
+        fitted_main_screen
+            .TranslateX((width - fitted_main_screen.GetWidth()) / 2)
+            .TranslateY((height - fitted_main_screen.GetHeight()) / 2);
     const u32 overlay_width =
         static_cast<u32>(main_screen.GetWidth() * overlay_width_ratio);
     const u32 overlay_height =
