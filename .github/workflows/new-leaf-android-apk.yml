@@ -89,3 +89,5 @@ jobs:
           path: src/android/app/build/outputs/apk/vanilla/release/New-Leaf-Mobile-v0.1.9.apk
           if-no-files-found: error
           retention-days: 14
+
+# v0.1.9: ensure versioned APK artifact path matches the generated filename.
