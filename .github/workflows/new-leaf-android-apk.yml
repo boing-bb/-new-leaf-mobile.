@@ -18,6 +18,7 @@ on:
       - feature/new-leaf-single-screen-minimap
       - work/new-leaf-polish-2026-12-17
       - feature/new-leaf-native-screen-toggle
+      - feature/new-leaf-equal-screen-transition
     paths:
       - 'src/android/**'
       - 'src/common/**'
@@ -74,7 +75,7 @@ jobs:
           APK_DIR=src/android/app/build/outputs/apk/vanilla/release
           APK_SOURCE=$(find "$APK_DIR" -maxdepth 1 -type f -name '*.apk' ! -name 'New-Leaf-Mobile-*.apk' | head -n 1)
           test -n "$APK_SOURCE"
-          cp "$APK_SOURCE" "$APK_DIR/New-Leaf-Mobile-v0.1.4.apk"
+          cp "$APK_SOURCE" "$APK_DIR/New-Leaf-Mobile-v0.1.5.apk"
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
