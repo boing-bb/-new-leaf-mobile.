@@ -20,6 +20,7 @@ on:
       - feature/new-leaf-single-screen-minimap
       - work/new-leaf-polish-2026-12-17
       - work/new-leaf-v0.1.8-smart-screens
+      - work/new-leaf-v0.1.9-fixed-screen-viewport
     paths:
       - 'src/android/**'
       - 'android/**'
@@ -69,7 +70,7 @@ jobs:
           ANDROID_KEYSTORE_B64: ''
           ANDROID_KEY_ALIAS: ''
           ANDROID_KEYSTORE_PASS: ''
-          GIT_TAG_NAME: '0.1.8'
+          GIT_TAG_NAME: '0.1.9'
         run: |
           chmod +x src/android/gradlew
           JAVA_HOME="$JAVA_HOME_17_X64" ./.ci/android.sh
@@ -79,7 +80,7 @@ jobs:
           APK_DIR=src/android/app/build/outputs/apk/vanilla/release
           APK_SOURCE=$(find "$APK_DIR" -maxdepth 1 -type f -name '*.apk' ! -name 'New-Leaf-Mobile-*.apk' | head -n 1)
           test -n "$APK_SOURCE"
-          cp "$APK_SOURCE" "$APK_DIR/New-Leaf-Mobile-v0.1.8.apk"
+          cp "$APK_SOURCE" "$APK_DIR/New-Leaf-Mobile-v0.1.9.apk"
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
