@@ -19,23 +19,26 @@ import org.citra.citra_emu.utils.EmulationMenuSettings
 class ScreenAdjustmentUtil(private val context: Context, private val windowManager: WindowManager) {
     private var previousAnimalCrossingLandscapeLayout: Int? = null
     private var previousAnimalCrossingPortraitLayout: Int? = null
-    private var animalCrossingDisplayMode = 0 // 0: top screen only, 1: compact overlay, 2: large overlay, 3: bottom screen full view
+    private var previousAnimalCrossingSwapScreen: Boolean? = null
     private var animalCrossingLayoutAppliedAfterBoot = false
-    fun swapScreen() {
-        val isEnabled = !EmulationMenuSettings.swapScreens
-        val displayRotation = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+
+    private fun displayRotation(): Int =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             context.display.rotation
         } else {
             @Suppress("DEPRECATION")
             windowManager.defaultDisplay.rotation
         }
+
+    private fun setScreenSwap(isEnabled: Boolean) {
         EmulationMenuSettings.swapScreens = isEnabled
-        NativeLibrary.swapScreens(
-            isEnabled,
-            displayRotation
-        )
         CitraSettings.activeSettings.setByCurrentState(BooleanSetting.SWAP_SCREEN, isEnabled)
         SettingsFile.saveSetting(BooleanSetting.SWAP_SCREEN, CitraSettings.activeSettings)
+        NativeLibrary.swapScreens(isEnabled, displayRotation())
+    }
+
+    fun swapScreen() {
+        setScreenSwap(!CitraSettings.activeSettings.get(BooleanSetting.SWAP_SCREEN))
     }
 
     fun cycleLayouts() {
@@ -82,82 +85,84 @@ class ScreenAdjustmentUtil(private val context: Context, private val windowManag
         NativeLibrary.updateFramebuffer(NativeLibrary.isPortraitMode())
     }
 
-    // Four touch-friendly views: hide the lower display, show it as a compact
-    // floating panel, enlarge it, or temporarily use it full-screen. All content
-    // remains rendered by the game; no menus are recreated by the Android UI.
-    private fun applyAnimalCrossingDisplayMode(refreshRenderer: Boolean = true) {
-        val landscapeLayout = when (animalCrossingDisplayMode) {
-            1 -> ScreenLayout.ANIMAL_CROSSING_OVERLAY.int
-            2 -> ScreenLayout.ANIMAL_CROSSING_LARGE_OVERLAY.int
-            3 -> ScreenLayout.ANIMAL_CROSSING_BOTTOM_SCREEN.int
-            else -> ScreenLayout.SINGLE_SCREEN.int
-        }
-        val portraitLayout = when (animalCrossingDisplayMode) {
-            1 -> PortraitScreenLayout.ANIMAL_CROSSING_OVERLAY.int
-            2 -> PortraitScreenLayout.ANIMAL_CROSSING_LARGE_OVERLAY.int
-            3 -> PortraitScreenLayout.ANIMAL_CROSSING_BOTTOM_SCREEN.int
-            else -> PortraitScreenLayout.SINGLE_SCREEN.int
-        }
-
-        CitraSettings.activeSettings.setByCurrentState(IntSetting.SCREEN_LAYOUT, landscapeLayout)
+    // New Leaf uses the emulator's native single-screen renderer. Swapping the
+    // primary screen exposes the original lower-screen UI without compositing
+    // a second framebuffer or changing the game's artwork.
+    private fun applyAnimalCrossingSingleScreen(refreshRenderer: Boolean = true) {
+        CitraSettings.activeSettings.setByCurrentState(
+            IntSetting.SCREEN_LAYOUT,
+            ScreenLayout.SINGLE_SCREEN.int
+        )
         CitraSettings.activeSettings.setByCurrentState(
             IntSetting.PORTRAIT_SCREEN_LAYOUT,
-            portraitLayout
+            PortraitScreenLayout.SINGLE_SCREEN.int
         )
         SettingsFile.saveSetting(IntSetting.SCREEN_LAYOUT, CitraSettings.activeSettings)
         SettingsFile.saveSetting(IntSetting.PORTRAIT_SCREEN_LAYOUT, CitraSettings.activeSettings)
         if (refreshRenderer) {
             NativeLibrary.reloadSettings()
             NativeLibrary.updateFramebuffer(NativeLibrary.isPortraitMode())
+            NativeLibrary.swapScreens(
+                CitraSettings.activeSettings.get(BooleanSetting.SWAP_SCREEN),
+                displayRotation()
+            )
         }
     }
 
-    // Cycle hidden -> compact floating panel -> enlarged panel -> lower-screen full view -> hidden.
-    // Returns the active mode for the on-screen control label.
-    fun toggleAnimalCrossingDisplayMode(): Int {
-        if (!isAnimalCrossingNewLeaf(NativeLibrary.getRunningTitleId())) return 0
-        animalCrossingDisplayMode = (animalCrossingDisplayMode + 1) % 4
-        applyAnimalCrossingDisplayMode()
-        return animalCrossingDisplayMode
+    // Returns true when the lower 3DS screen is now visible.
+    fun toggleAnimalCrossingScreen(titleId: Long): Boolean {
+        if (!isAnimalCrossingNewLeaf(titleId)) return false
+        val showBottomScreen = !CitraSettings.activeSettings.get(BooleanSetting.SWAP_SCREEN)
+        setScreenSwap(showBottomScreen)
+        return showBottomScreen
     }
 
-    fun prepareAnimalCrossingOverlayLayout(titleId: Long) {
+    fun prepareAnimalCrossingSingleScreen(titleId: Long) {
         if (!isAnimalCrossingNewLeaf(titleId)) return
         if (previousAnimalCrossingLandscapeLayout == null) {
             previousAnimalCrossingLandscapeLayout =
                 CitraSettings.activeSettings.get(IntSetting.SCREEN_LAYOUT)
             previousAnimalCrossingPortraitLayout =
                 CitraSettings.activeSettings.get(IntSetting.PORTRAIT_SCREEN_LAYOUT)
+            previousAnimalCrossingSwapScreen =
+                CitraSettings.activeSettings.get(BooleanSetting.SWAP_SCREEN)
         }
-        animalCrossingDisplayMode = 0
         animalCrossingLayoutAppliedAfterBoot = false
-        applyAnimalCrossingDisplayMode(refreshRenderer = false)
+        CitraSettings.activeSettings.setByCurrentState(BooleanSetting.SWAP_SCREEN, false)
+        EmulationMenuSettings.swapScreens = false
+        SettingsFile.saveSetting(BooleanSetting.SWAP_SCREEN, CitraSettings.activeSettings)
+        applyAnimalCrossingSingleScreen(refreshRenderer = false)
     }
 
-    // The native boot path loads the per-game INI after the Activity has prepared settings.
-    // Re-apply the New Leaf layout once the core reports that the game and renderer are ready.
+    // Apply after boot because the game-specific configuration is loaded by the native core.
     fun onAnimalCrossingEmulationStarted(titleId: Long) {
         if (!isAnimalCrossingNewLeaf(titleId) || animalCrossingLayoutAppliedAfterBoot) return
         animalCrossingLayoutAppliedAfterBoot = true
-        applyAnimalCrossingDisplayMode(refreshRenderer = true)
+        applyAnimalCrossingSingleScreen(refreshRenderer = true)
     }
 
-    // Restore the user's layout preferences after the New Leaf session ends.
+    // Restore the user's previous layout and screen order when leaving New Leaf.
     fun restoreAnimalCrossingDisplayLayout() {
         val landscapeLayout = previousAnimalCrossingLandscapeLayout ?: return
         val portraitLayout = previousAnimalCrossingPortraitLayout ?: return
+        val previousSwap = previousAnimalCrossingSwapScreen ?: false
         CitraSettings.activeSettings.setByCurrentState(IntSetting.SCREEN_LAYOUT, landscapeLayout)
         CitraSettings.activeSettings.setByCurrentState(
             IntSetting.PORTRAIT_SCREEN_LAYOUT,
             portraitLayout
         )
+        CitraSettings.activeSettings.setByCurrentState(BooleanSetting.SWAP_SCREEN, previousSwap)
         SettingsFile.saveSetting(IntSetting.SCREEN_LAYOUT, CitraSettings.activeSettings)
         SettingsFile.saveSetting(IntSetting.PORTRAIT_SCREEN_LAYOUT, CitraSettings.activeSettings)
+        SettingsFile.saveSetting(BooleanSetting.SWAP_SCREEN, CitraSettings.activeSettings)
         previousAnimalCrossingLandscapeLayout = null
         previousAnimalCrossingPortraitLayout = null
+        previousAnimalCrossingSwapScreen = null
         animalCrossingLayoutAppliedAfterBoot = false
         NativeLibrary.reloadSettings()
         NativeLibrary.updateFramebuffer(NativeLibrary.isPortraitMode())
+        NativeLibrary.swapScreens(previousSwap, displayRotation())
+        EmulationMenuSettings.swapScreens = previousSwap
     }
 
     companion object {

@@ -165,7 +165,7 @@ class EmulationFragment :
                 requireContext(),
                 requireActivity().windowManager
             )
-        screenAdjustmentUtil.prepareAnimalCrossingOverlayLayout(game.titleId)
+        screenAdjustmentUtil.prepareAnimalCrossingSingleScreen(game.titleId)
         emulationState = EmulationState(launchPath)
         EmulationLifecycleUtil.addPauseResumeHook(onPause)
         EmulationLifecycleUtil.addShutdownHook(onShutdown)
@@ -207,20 +207,22 @@ class EmulationFragment :
         binding.surfaceEmulation.holder.addCallback(this)
         if (ScreenAdjustmentUtil.isAnimalCrossingNewLeaf(game.titleId)) {
             binding.newLeafScreenToggle.visibility = View.VISIBLE
+
+            fun updateNewLeafScreenToggle(showBottomScreen: Boolean) {
+                binding.newLeafScreenToggle.text =
+                    if (showBottomScreen) "VOLTAR AO JOGO" else "MAPA"
+                binding.newLeafScreenToggle.contentDescription =
+                    if (showBottomScreen) {
+                        "Voltar para a tela principal do jogo"
+                    } else {
+                        "Abrir a tela inferior com o mapa e os menus originais"
+                    }
+            }
+
+            updateNewLeafScreenToggle(activeSettings.get(BooleanSetting.SWAP_SCREEN))
             binding.newLeafScreenToggle.setOnClickListener {
-                val displayMode = screenAdjustmentUtil.toggleAnimalCrossingDisplayMode()
-                binding.newLeafScreenToggle.text = when (displayMode) {
-                    0 -> "MAPA"
-                    1 -> "AMPLIAR"
-                    2 -> "ABRIR TELA"
-                    else -> "VOLTAR AO JOGO"
-                }
-                binding.newLeafScreenToggle.contentDescription = when (displayMode) {
-                    0 -> "Mostrar a tela inferior como painel flutuante"
-                    1 -> "Ampliar o painel flutuante da tela inferior"
-                    2 -> "Abrir a tela inferior em tela cheia para usar os menus originais"
-                    else -> "Ocultar a tela inferior e voltar ao jogo"
-                }
+                val showBottomScreen = screenAdjustmentUtil.toggleAnimalCrossingScreen(game.titleId)
+                updateNewLeafScreenToggle(showBottomScreen)
             }
             binding.surfaceInputOverlay.post {
                 binding.surfaceInputOverlay.configureAnimalCrossingControls()
