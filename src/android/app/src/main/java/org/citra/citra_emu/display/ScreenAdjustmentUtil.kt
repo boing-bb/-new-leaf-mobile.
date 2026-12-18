@@ -20,6 +20,7 @@ class ScreenAdjustmentUtil(private val context: Context, private val windowManag
     private var previousAnimalCrossingLandscapeLayout: Int? = null
     private var previousAnimalCrossingPortraitLayout: Int? = null
     private var previousAnimalCrossingSwapScreen: Boolean? = null
+    private var previousAnimalCrossingAspectRatio: Int? = null
     private var animalCrossingLayoutAppliedAfterBoot = false
 
     private fun displayRotation(): Int =
@@ -126,9 +127,15 @@ class ScreenAdjustmentUtil(private val context: Context, private val windowManag
                 CitraSettings.activeSettings.get(IntSetting.PORTRAIT_SCREEN_LAYOUT)
             previousAnimalCrossingSwapScreen =
                 CitraSettings.activeSettings.get(BooleanSetting.SWAP_SCREEN)
+            previousAnimalCrossingAspectRatio =
+                CitraSettings.activeSettings.get(IntSetting.ASPECT_RATIO)
         }
         animalCrossingLayoutAppliedAfterBoot = false
         CitraSettings.activeSettings.setByCurrentState(BooleanSetting.SWAP_SCREEN, false)
+        // Use one shared viewport for both 3DS displays. The bottom display has a
+        // different native aspect ratio; Stretch keeps the transition geometry stable.
+        CitraSettings.activeSettings.setByCurrentState(IntSetting.ASPECT_RATIO, 5)
+        SettingsFile.saveSetting(IntSetting.ASPECT_RATIO, CitraSettings.activeSettings)
         EmulationMenuSettings.swapScreens = false
         SettingsFile.saveSetting(BooleanSetting.SWAP_SCREEN, CitraSettings.activeSettings)
         applyAnimalCrossingSingleScreen(refreshRenderer = false)
@@ -146,18 +153,22 @@ class ScreenAdjustmentUtil(private val context: Context, private val windowManag
         val landscapeLayout = previousAnimalCrossingLandscapeLayout ?: return
         val portraitLayout = previousAnimalCrossingPortraitLayout ?: return
         val previousSwap = previousAnimalCrossingSwapScreen ?: false
+        val previousAspectRatio = previousAnimalCrossingAspectRatio ?: 0
         CitraSettings.activeSettings.setByCurrentState(IntSetting.SCREEN_LAYOUT, landscapeLayout)
         CitraSettings.activeSettings.setByCurrentState(
             IntSetting.PORTRAIT_SCREEN_LAYOUT,
             portraitLayout
         )
         CitraSettings.activeSettings.setByCurrentState(BooleanSetting.SWAP_SCREEN, previousSwap)
+        CitraSettings.activeSettings.setByCurrentState(IntSetting.ASPECT_RATIO, previousAspectRatio)
         SettingsFile.saveSetting(IntSetting.SCREEN_LAYOUT, CitraSettings.activeSettings)
         SettingsFile.saveSetting(IntSetting.PORTRAIT_SCREEN_LAYOUT, CitraSettings.activeSettings)
         SettingsFile.saveSetting(BooleanSetting.SWAP_SCREEN, CitraSettings.activeSettings)
+        SettingsFile.saveSetting(IntSetting.ASPECT_RATIO, CitraSettings.activeSettings)
         previousAnimalCrossingLandscapeLayout = null
         previousAnimalCrossingPortraitLayout = null
         previousAnimalCrossingSwapScreen = null
+        previousAnimalCrossingAspectRatio = null
         animalCrossingLayoutAppliedAfterBoot = false
         NativeLibrary.reloadSettings()
         NativeLibrary.updateFramebuffer(NativeLibrary.isPortraitMode())
