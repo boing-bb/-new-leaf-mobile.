@@ -162,6 +162,9 @@ FramebufferLayout AndroidSecondaryLayout(u32 width, u32 height);
  */
 FramebufferLayout AnimalCrossingOverlayFrameLayout(u32 width, u32 height, bool swapped,
                                                     bool upright, float size_factor = 0.35f);
+
+/** Fit the native lower display inside the same 5:3 viewport used by the main display. */
+FramebufferLayout AnimalCrossingBottomFullFrameLayout(u32 width, u32 height, bool upright);
 #endif
 
 /**
