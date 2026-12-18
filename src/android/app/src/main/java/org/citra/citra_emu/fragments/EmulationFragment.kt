@@ -165,7 +165,7 @@ class EmulationFragment :
                 requireContext(),
                 requireActivity().windowManager
             )
-        screenAdjustmentUtil.prepareAnimalCrossingOverlayLayout(game.titleId)
+        screenAdjustmentUtil.prepareAnimalCrossingSingleScreen(game.titleId)
         emulationState = EmulationState(launchPath)
         EmulationLifecycleUtil.addPauseResumeHook(onPause)
         EmulationLifecycleUtil.addShutdownHook(onShutdown)
@@ -221,7 +221,7 @@ class EmulationFragment :
 
             updateNewLeafScreenToggle(activeSettings.get(BooleanSetting.SWAP_SCREEN))
             binding.newLeafScreenToggle.setOnClickListener {
-                val showBottomScreen = screenAdjustmentUtil.toggleAnimalCrossingScreen()
+                val showBottomScreen = screenAdjustmentUtil.toggleAnimalCrossingScreen(game.titleId)
                 updateNewLeafScreenToggle(showBottomScreen)
             }
             binding.surfaceInputOverlay.post {
