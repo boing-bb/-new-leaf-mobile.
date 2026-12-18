@@ -231,6 +231,22 @@ void EmuWindow::UpdateCurrentFramebufferLayout(u32 width, u32 height, bool is_po
                                                     Settings::values.swap_screen.GetValue(),
                                                     Settings::values.upright_screen.GetValue());
             break;
+#ifdef ANDROID
+        case Settings::PortraitLayoutOption::AnimalCrossingOverlay:
+            layout = Layout::AnimalCrossingOverlayFrameLayout(
+                width, height, Settings::values.swap_screen.GetValue(),
+                Settings::values.upright_screen.GetValue());
+            break;
+        case Settings::PortraitLayoutOption::AnimalCrossingLargeOverlay:
+            layout = Layout::AnimalCrossingOverlayFrameLayout(
+                width, height, Settings::values.swap_screen.GetValue(),
+                Settings::values.upright_screen.GetValue(), 0.62f);
+            break;
+        case Settings::PortraitLayoutOption::AnimalCrossingBottomScreen:
+            layout = Layout::SingleFrameLayout(width, height, true,
+                                               Settings::values.upright_screen.GetValue());
+            break;
+#endif
         }
     } else {
         switch (layout_option) {
@@ -261,6 +277,22 @@ void EmuWindow::UpdateCurrentFramebufferLayout(u32 width, u32 height, bool is_po
                                          Settings::values.upright_screen.GetValue(), 1.0f,
                                          Settings::SmallScreenPosition::MiddleRight);
             break;
+#ifdef ANDROID
+        case Settings::LayoutOption::AnimalCrossingOverlay:
+            layout = Layout::AnimalCrossingOverlayFrameLayout(
+                width, height, Settings::values.swap_screen.GetValue(),
+                Settings::values.upright_screen.GetValue());
+            break;
+        case Settings::LayoutOption::AnimalCrossingLargeOverlay:
+            layout = Layout::AnimalCrossingOverlayFrameLayout(
+                width, height, Settings::values.swap_screen.GetValue(),
+                Settings::values.upright_screen.GetValue(), 0.62f);
+            break;
+        case Settings::LayoutOption::AnimalCrossingBottomScreen:
+            layout = Layout::SingleFrameLayout(width, height, true,
+                                               Settings::values.upright_screen.GetValue());
+            break;
+#endif
 #ifndef ANDROID
         case Settings::LayoutOption::SeparateWindows:
             layout = Layout::SeparateWindowsLayout(width, height, is_secondary,
