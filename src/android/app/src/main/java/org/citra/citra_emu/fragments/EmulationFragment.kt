@@ -208,12 +208,19 @@ class EmulationFragment :
         if (ScreenAdjustmentUtil.isAnimalCrossingNewLeaf(game.titleId)) {
             binding.newLeafScreenToggle.visibility = View.VISIBLE
             binding.newLeafScreenToggle.setOnClickListener {
-                val lowerScreenExpanded = screenAdjustmentUtil.toggleAnimalCrossingDisplayMode()
-                binding.newLeafScreenToggle.text =
-                    if (lowerScreenExpanded) "RECOLHER MAPA" else "MAPA"
-                binding.newLeafScreenToggle.contentDescription =
-                    if (lowerScreenExpanded) "Reduzir o minimapa e manter a tela principal"
-                    else "Ampliar o minimapa sem sair da tela principal"
+                val displayMode = screenAdjustmentUtil.toggleAnimalCrossingDisplayMode()
+                binding.newLeafScreenToggle.text = when (displayMode) {
+                    0 -> "MAPA"
+                    1 -> "AMPLIAR"
+                    2 -> "ABRIR TELA"
+                    else -> "VOLTAR AO JOGO"
+                }
+                binding.newLeafScreenToggle.contentDescription = when (displayMode) {
+                    0 -> "Mostrar a tela inferior como painel flutuante"
+                    1 -> "Ampliar o painel flutuante da tela inferior"
+                    2 -> "Abrir a tela inferior em tela cheia para usar os menus originais"
+                    else -> "Ocultar a tela inferior e voltar ao jogo"
+                }
             }
             binding.surfaceInputOverlay.post {
                 binding.surfaceInputOverlay.configureAnimalCrossingControls()
@@ -511,6 +518,7 @@ class EmulationFragment :
                 repeatOnLifecycle(Lifecycle.State.CREATED) {
                     emulationViewModel.emulationStarted.collectLatest { started ->
                         if (started) {
+                            screenAdjustmentUtil.onAnimalCrossingEmulationStarted(game.titleId)
                             ViewUtils.hideView(binding.loadingIndicator)
                             ViewUtils.showView(binding.surfaceInputOverlay)
                             binding.inGameMenu.menu.findItem(R.id.menu_emulation_savestates)

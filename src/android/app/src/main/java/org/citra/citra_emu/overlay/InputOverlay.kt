@@ -52,7 +52,6 @@ class InputOverlay(context: Context?, attrs: AttributeSet?) :
     private val overlayDpads: MutableSet<InputOverlayDrawableDpad> = HashSet()
     private val overlayJoysticks: MutableSet<InputOverlayDrawableJoystick> = HashSet()
     private var isInEditMode = false
-    private var shouldApplyNewLeafDefaults = false
     private var buttonBeingConfigured: InputOverlayDrawableButton? = null
     private var dpadBeingConfigured: InputOverlayDrawableDpad? = null
     private var joystickBeingConfigured: InputOverlayDrawableJoystick? = null
@@ -63,7 +62,6 @@ class InputOverlay(context: Context?, attrs: AttributeSet?) :
     init {
         if (!preferences.getBoolean("OverlayInit", false)) {
             defaultOverlay()
-            shouldApplyNewLeafDefaults = true
         }
 
         // Reset 3ds touchscreen pointer ID
@@ -576,9 +574,9 @@ class InputOverlay(context: Context?, attrs: AttributeSet?) :
             overlayJoysticks.add(
                 initializeOverlayJoystick(
                     context,
-                    R.drawable.stick_main_range,
-                    R.drawable.stick_main,
-                    R.drawable.stick_main_pressed,
+                    R.drawable.new_leaf_joystick_range,
+                    R.drawable.new_leaf_joystick,
+                    R.drawable.new_leaf_joystick_pressed,
                     NativeLibrary.ButtonType.STICK_LEFT,
                     orientation
                 )
@@ -650,7 +648,9 @@ class InputOverlay(context: Context?, attrs: AttributeSet?) :
     // Set a one-time mobile layout for New Leaf without changing the standard control editor.
     fun configureAnimalCrossingControls() {
         // Never overwrite a control layout that existed before this New Leaf setup.
-        if (!shouldApplyNewLeafDefaults || preferences.getBoolean("NewLeafControlsConfigured", false)) return
+        // Existing Azahar installs already have OverlayInit=true, so do not gate this migration
+        // on first-run defaults. Apply the New Leaf touch layout once, then preserve user edits.
+        if (preferences.getBoolean("NewLeafControlsConfigured", false)) return
         val portrait = resources.configuration.orientation == Configuration.ORIENTATION_PORTRAIT
         val suffix = if (portrait) "-Portrait" else ""
         val maxX = width.toFloat()
@@ -662,24 +662,26 @@ class InputOverlay(context: Context?, attrs: AttributeSet?) :
             editor.putFloat("$button$suffix-X", maxX * x)
             editor.putFloat("$button$suffix-Y", maxY * y)
         }
+        // Coordinates are the drawable's top-left corner, not its center.
+        // Keep the right-side controls inside the display bounds on every aspect ratio.
         if (portrait) {
-            place(NativeLibrary.ButtonType.BUTTON_A, 0.88f, 0.76f)
-            place(NativeLibrary.ButtonType.BUTTON_B, 0.78f, 0.86f)
-            place(NativeLibrary.ButtonType.BUTTON_X, 0.78f, 0.66f)
-            place(NativeLibrary.ButtonType.BUTTON_Y, 0.68f, 0.76f)
-            place(NativeLibrary.ButtonType.TRIGGER_L, 0.12f, 0.05f)
-            place(NativeLibrary.ButtonType.BUTTON_ZL, 0.12f, 0.16f)
-            place(NativeLibrary.ButtonType.BUTTON_ZR, 0.91f, 0.16f)
-            place(NativeLibrary.ButtonType.TRIGGER_R, 0.88f, 0.05f)
+            place(NativeLibrary.ButtonType.BUTTON_A, 0.82f, 0.73f)
+            place(NativeLibrary.ButtonType.BUTTON_B, 0.70f, 0.83f)
+            place(NativeLibrary.ButtonType.BUTTON_X, 0.70f, 0.63f)
+            place(NativeLibrary.ButtonType.BUTTON_Y, 0.58f, 0.73f)
+            place(NativeLibrary.ButtonType.TRIGGER_L, 0.08f, 0.05f)
+            place(NativeLibrary.ButtonType.BUTTON_ZL, 0.08f, 0.16f)
+            place(NativeLibrary.ButtonType.BUTTON_ZR, 0.78f, 0.16f)
+            place(NativeLibrary.ButtonType.TRIGGER_R, 0.78f, 0.05f)
         } else {
-            place(NativeLibrary.ButtonType.BUTTON_A, 0.94f, 0.62f)
-            place(NativeLibrary.ButtonType.BUTTON_B, 0.86f, 0.72f)
-            place(NativeLibrary.ButtonType.BUTTON_X, 0.86f, 0.52f)
-            place(NativeLibrary.ButtonType.BUTTON_Y, 0.78f, 0.62f)
-            place(NativeLibrary.ButtonType.TRIGGER_L, 0.06f, 0.06f)
-            place(NativeLibrary.ButtonType.BUTTON_ZL, 0.06f, 0.18f)
-            place(NativeLibrary.ButtonType.BUTTON_ZR, 0.94f, 0.18f)
-            place(NativeLibrary.ButtonType.TRIGGER_R, 0.88f, 0.06f)
+            place(NativeLibrary.ButtonType.BUTTON_A, 0.84f, 0.60f)
+            place(NativeLibrary.ButtonType.BUTTON_B, 0.73f, 0.70f)
+            place(NativeLibrary.ButtonType.BUTTON_X, 0.73f, 0.50f)
+            place(NativeLibrary.ButtonType.BUTTON_Y, 0.62f, 0.60f)
+            place(NativeLibrary.ButtonType.TRIGGER_L, 0.05f, 0.05f)
+            place(NativeLibrary.ButtonType.BUTTON_ZL, 0.05f, 0.17f)
+            place(NativeLibrary.ButtonType.BUTTON_ZR, 0.78f, 0.17f)
+            place(NativeLibrary.ButtonType.TRIGGER_R, 0.78f, 0.05f)
         }
         editor.putBoolean("buttonToggle6", true)
         editor.putBoolean("buttonToggle7", true)
