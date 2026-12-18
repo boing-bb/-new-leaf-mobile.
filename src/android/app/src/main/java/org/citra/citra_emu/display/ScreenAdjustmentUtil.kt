@@ -110,14 +110,14 @@ class ScreenAdjustmentUtil(private val context: Context, private val windowManag
     }
 
     // Returns true when the lower 3DS screen is now visible.
-    fun toggleAnimalCrossingScreen(): Boolean {
-        if (!isAnimalCrossingNewLeaf(NativeLibrary.getRunningTitleId())) return false
+    fun toggleAnimalCrossingScreen(titleId: Long): Boolean {
+        if (!isAnimalCrossingNewLeaf(titleId)) return false
         val showBottomScreen = !CitraSettings.activeSettings.get(BooleanSetting.SWAP_SCREEN)
         setScreenSwap(showBottomScreen)
         return showBottomScreen
     }
 
-    fun prepareAnimalCrossingOverlayLayout(titleId: Long) {
+    fun prepareAnimalCrossingSingleScreen(titleId: Long) {
         if (!isAnimalCrossingNewLeaf(titleId)) return
         if (previousAnimalCrossingLandscapeLayout == null) {
             previousAnimalCrossingLandscapeLayout =
