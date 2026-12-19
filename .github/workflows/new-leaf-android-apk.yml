@@ -82,6 +82,12 @@ jobs:
           test -n "$APK_SOURCE"
           cp "$APK_SOURCE" "$APK_DIR/New-Leaf-Mobile-v0.1.9.apk"
 
+      - name: Verify versioned APK
+        run: |
+          APK_PATH=src/android/app/build/outputs/apk/vanilla/release/New-Leaf-Mobile-v0.1.9.apk
+          test -s "$APK_PATH"
+          ls -lh "$APK_PATH"
+
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
