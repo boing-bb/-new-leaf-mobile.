@@ -20,7 +20,8 @@ on:
       - feature/new-leaf-single-screen-minimap
       - work/new-leaf-polish-2026-12-17
       - work/new-leaf-v0.1.8-smart-screens
-      - work/new-leaf-v0.1.9-fixed-screen-viewport
+      - work/new-leaf-v0.1.10-fixed-screen-viewport
+      - work/new-leaf-v0.1.10-active-screen-scaling
     paths:
       - 'src/android/**'
       - 'android/**'
@@ -70,7 +71,7 @@ jobs:
           ANDROID_KEYSTORE_B64: ''
           ANDROID_KEY_ALIAS: ''
           ANDROID_KEYSTORE_PASS: ''
-          GIT_TAG_NAME: '0.1.9'
+          GIT_TAG_NAME: '0.1.10'
         run: |
           chmod +x src/android/gradlew
           JAVA_HOME="$JAVA_HOME_17_X64" ./.ci/android.sh
@@ -80,20 +81,20 @@ jobs:
           APK_DIR=src/android/app/build/outputs/apk/vanilla/release
           APK_SOURCE=$(find "$APK_DIR" -maxdepth 1 -type f -name '*.apk' ! -name 'New-Leaf-Mobile-*.apk' | head -n 1)
           test -n "$APK_SOURCE"
-          cp "$APK_SOURCE" "$APK_DIR/New-Leaf-Mobile-v0.1.9.apk"
+          cp "$APK_SOURCE" "$APK_DIR/New-Leaf-Mobile-v0.1.10.apk"
 
       - name: Verify versioned APK
         run: |
-          APK_PATH=src/android/app/build/outputs/apk/vanilla/release/New-Leaf-Mobile-v0.1.9.apk
+          APK_PATH=src/android/app/build/outputs/apk/vanilla/release/New-Leaf-Mobile-v0.1.10.apk
           test -s "$APK_PATH"
           ls -lh "$APK_PATH"
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: New-Leaf-Mobile-v0.1.9
-          path: src/android/app/build/outputs/apk/vanilla/release/New-Leaf-Mobile-v0.1.9.apk
+          name: New-Leaf-Mobile-v0.1.10
+          path: src/android/app/build/outputs/apk/vanilla/release/New-Leaf-Mobile-v0.1.10.apk
           if-no-files-found: error
           retention-days: 14
 
-# v0.1.9: ensure versioned APK artifact path matches the generated filename.
+# v0.1.10: ensure versioned APK artifact path matches the generated filename.
