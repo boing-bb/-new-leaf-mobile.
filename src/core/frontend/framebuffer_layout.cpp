@@ -17,11 +17,18 @@ static constexpr float BOT_SCREEN_ASPECT_RATIO =
     static_cast<float>(Core::kScreenBottomHeight) / Core::kScreenBottomWidth;
 
 u32 FramebufferLayout::GetScalingRatio() const {
-    if (is_rotated) {
-        return static_cast<u32>(((top_screen.GetWidth() - 1) / Core::kScreenTopWidth) + 1);
-    } else {
-        return static_cast<u32>(((top_screen.GetWidth() - 1) / Core::kScreenTopHeight) + 1);
-    }
+    // The scale must be derived from the display that is actually being rendered.
+    // In single-screen mode the inactive top_screen rectangle can be only a
+    // placeholder viewport; using it for a bottom-only layout gives the renderer
+    // the wrong native reference dimensions.
+    const bool use_bottom_screen = !top_screen_enabled && bottom_screen_enabled;
+    const auto& active_screen = use_bottom_screen ? bottom_screen : top_screen;
+    const u32 native_width = use_bottom_screen ? Core::kScreenBottomWidth
+                                                : Core::kScreenTopWidth;
+    const u32 native_height = use_bottom_screen ? Core::kScreenBottomHeight
+                                                 : Core::kScreenTopHeight;
+    const u32 native_axis = is_rotated ? native_width : native_height;
+    return static_cast<u32>(((active_screen.GetWidth() - 1) / native_axis) + 1);
 }
 
 bool FramebufferLayout::IsWithinTouchscreen(unsigned framebuffer_x, unsigned framebuffer_y) const {
