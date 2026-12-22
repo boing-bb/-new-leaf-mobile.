@@ -101,4 +101,4 @@ jobs:
 
 # v0.1.12: use the same centered viewport for both New Leaf screens.
 
-# Rebuild trigger: corrected v0.1.12 artifact paths.
+# Rebuild trigger: matched-screen viewport implementation.
