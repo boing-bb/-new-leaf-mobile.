@@ -182,18 +182,21 @@ class EmulationFragment :
         savedInstanceState: Bundle?
     ): View {
         _binding = FragmentEmulationBinding.inflate(inflater)
+        val isNewLeaf = ScreenAdjustmentUtil.isAnimalCrossingNewLeaf(game.titleId)
+        // New Leaf uses its dedicated MAPA and 2ª TELA buttons. Hide generic Azahar
+        // display-layout commands for this game so saved emulator settings cannot
+        // compete with the three intentional New Leaf presentation modes.
         binding.inGameMenu.menu.findItem(R.id.menu_secondary_screen_layout).isVisible =
-            emulationActivity.secondaryDisplayManager.availableDisplays.isNotEmpty()
-        // New Leaf Mobile keeps the top gameplay display primary; screen swapping would
-        // replace the intended single-screen experience with the lower display.
-        binding.inGameMenu.menu.findItem(R.id.menu_swap_screens).isVisible =
-            !ScreenAdjustmentUtil.isAnimalCrossingNewLeaf(game.titleId)
+            !isNewLeaf && emulationActivity.secondaryDisplayManager.availableDisplays.isNotEmpty()
+        binding.inGameMenu.menu.findItem(R.id.menu_swap_screens).isVisible = !isNewLeaf
         binding.inGameMenu.menu.findItem(R.id.menu_landscape_screen_layout).isVisible =
-            CitraApplication.appContext.resources.configuration.orientation !=
-            Configuration.ORIENTATION_PORTRAIT
+            !isNewLeaf &&
+                CitraApplication.appContext.resources.configuration.orientation !=
+                Configuration.ORIENTATION_PORTRAIT
         binding.inGameMenu.menu.findItem(R.id.menu_portrait_screen_layout).isVisible =
-            CitraApplication.appContext.resources.configuration.orientation ==
-            Configuration.ORIENTATION_PORTRAIT
+            !isNewLeaf &&
+                CitraApplication.appContext.resources.configuration.orientation ==
+                Configuration.ORIENTATION_PORTRAIT
         return binding.root
     }
 
