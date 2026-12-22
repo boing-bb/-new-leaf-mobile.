@@ -494,26 +494,15 @@ FramebufferLayout AnimalCrossingOverlayFrameLayout(u32 width, u32 height, bool s
 FramebufferLayout AnimalCrossingBottomFullFrameLayout(u32 width, u32 height, bool upright) {
     ASSERT(width > 0);
     ASSERT(height > 0);
-    if (upright) {
-        std::swap(width, height);
-    }
 
-    FramebufferLayout res{width, height, false, true, {}, {}, !upright};
-    const Common::Rectangle<u32> window_area{0, 0, width, height};
-    const Common::Rectangle<u32> native_bottom{0, 0, Core::kScreenBottomWidth,
-                                                Core::kScreenBottomHeight};
-    const auto fitted_bottom = MaxRectangle(window_area, native_bottom);
-    const auto centered_bottom =
-        fitted_bottom.TranslateX((width - fitted_bottom.GetWidth()) / 2)
-            .TranslateY((height - fitted_bottom.GetHeight()) / 2);
-    // Keep the top-screen rectangle as the canonical outer viewport even though
-    // it is disabled. FramebufferLayout::GetScalingRatio() derives the render scale
-    // from top_screen, so assigning the smaller 4:3 bottom rectangle here would
-    // change the framebuffer scale when switching displays.
-    res.top_screen = window_area;
-    res.bottom_screen = centered_bottom;
-
-    if (upright) return reverseLayout(res);
+    // Reuse the exact viewport calculated for New Leaf's main screen. The lower
+    // display is then drawn into that same rectangle, so both modes stay centered
+    // and occupy identical screen bounds. The lower 3DS image is intentionally
+    // stretched to fill this viewport when its native 4:3 ratio differs.
+    FramebufferLayout res = SingleFrameLayout(width, height, false, upright);
+    res.top_screen_enabled = false;
+    res.bottom_screen_enabled = true;
+    res.bottom_screen = res.top_screen;
     return res;
 }
 #endif
