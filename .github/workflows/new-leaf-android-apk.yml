@@ -99,3 +99,5 @@ jobs:
           retention-days: 14
 
 # v0.1.11: hide redundant generic Azahar display commands while New Leaf is running.
+
+# Rebuild trigger: corrected v0.1.11 artifact paths.
