@@ -852,6 +852,12 @@ FramebufferLayout reverseLayout(FramebufferLayout layout) {
 }
 
 std::pair<unsigned, unsigned> GetMinimumSizeFromPortraitLayout() {
+#ifdef ANDROID
+    if (Settings::values.portrait_layout_option.GetValue() ==
+        Settings::PortraitLayoutOption::AnimalCrossingBottomScreen) {
+        return std::make_pair(Core::kScreenTopWidth, Core::kScreenTopHeight);
+    }
+#endif
     const u32 min_width = Core::kScreenTopWidth;
     const u32 min_height = Core::kScreenTopHeight + Core::kScreenBottomHeight;
     return std::make_pair(min_width, min_height);
@@ -869,6 +875,12 @@ std::pair<unsigned, unsigned> GetMinimumSizeFromLayout(Settings::LayoutOption la
         min_width = Settings::values.swap_screen ? Core::kScreenBottomWidth : Core::kScreenTopWidth;
         min_height = Core::kScreenBottomHeight;
         break;
+#ifdef ANDROID
+    case Settings::LayoutOption::AnimalCrossingBottomScreen:
+        min_width = Core::kScreenTopWidth;
+        min_height = Core::kScreenTopHeight;
+        break;
+#endif
     case Settings::LayoutOption::LargeScreen: {
         const bool swapped = Settings::values.swap_screen.GetValue();
         const int largeWidth = swapped ? Core::kScreenBottomWidth : Core::kScreenTopWidth;
