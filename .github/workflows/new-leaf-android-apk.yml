@@ -24,7 +24,7 @@ on:
       - work/new-leaf-v0.1.10-active-screen-scaling
       - work/new-leaf-v0.1.12-clean-display-menu
       - work/new-leaf-v0.1.12-matched-screen-viewport
-      - work/new-leaf-v0.1.14-independent-bottom-viewport
+      - work/new-leaf-v0.1.13-independent-bottom-viewport
     paths:
       - 'src/android/**'
       - 'android/**'
