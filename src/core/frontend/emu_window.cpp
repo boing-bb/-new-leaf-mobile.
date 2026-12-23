@@ -242,6 +242,7 @@ void EmuWindow::UpdateCurrentFramebufferLayout(u32 width, u32 height, bool is_po
                 width, height, Settings::values.swap_screen.GetValue(),
                 Settings::values.upright_screen.GetValue(), 0.62f);
             break;
+        // This branch is the live Android layout selector; keep it routed to the dedicated viewport.
         case Settings::PortraitLayoutOption::AnimalCrossingBottomScreen:
             layout = Layout::AnimalCrossingBottomFullFrameLayout(
                 width, height, Settings::values.upright_screen.GetValue());
