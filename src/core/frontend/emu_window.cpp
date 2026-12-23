@@ -243,8 +243,8 @@ void EmuWindow::UpdateCurrentFramebufferLayout(u32 width, u32 height, bool is_po
                 Settings::values.upright_screen.GetValue(), 0.62f);
             break;
         case Settings::PortraitLayoutOption::AnimalCrossingBottomScreen:
-            layout = Layout::SingleFrameLayout(width, height, true,
-                                               Settings::values.upright_screen.GetValue());
+            layout = Layout::AnimalCrossingBottomFullFrameLayout(
+                width, height, Settings::values.upright_screen.GetValue());
             break;
 #endif
         }
@@ -289,8 +289,8 @@ void EmuWindow::UpdateCurrentFramebufferLayout(u32 width, u32 height, bool is_po
                 Settings::values.upright_screen.GetValue(), 0.62f);
             break;
         case Settings::LayoutOption::AnimalCrossingBottomScreen:
-            layout = Layout::SingleFrameLayout(width, height, true,
-                                               Settings::values.upright_screen.GetValue());
+            layout = Layout::AnimalCrossingBottomFullFrameLayout(
+                width, height, Settings::values.upright_screen.GetValue());
             break;
 #endif
 #ifndef ANDROID
