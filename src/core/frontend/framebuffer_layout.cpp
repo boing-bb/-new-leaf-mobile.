@@ -488,21 +488,26 @@ FramebufferLayout AnimalCrossingOverlayFrameLayout(u32 width, u32 height, bool s
     return res;
 }
 
-// Full-screen lower display: keep the same outer 5:3 viewport as the main screen,
-// while fitting the native 4:3 image into it. This deliberately ignores the global
-// stretch-aspect setting so the lower screen can never be distorted.
+// Full-screen lower display: use the exact same viewport as the main screen.
+// This path must not call SingleFrameLayout: that function applies global Azahar
+// aspect-ratio and per-screen stretch settings, which can move or resize the
+// viewport independently of New Leaf's main display.
 FramebufferLayout AnimalCrossingBottomFullFrameLayout(u32 width, u32 height, bool upright) {
     ASSERT(width > 0);
     ASSERT(height > 0);
 
-    // Reuse the exact viewport calculated for New Leaf's main screen. The lower
-    // display is then drawn into that same rectangle, so both modes stay centered
-    // and occupy identical screen bounds. The lower 3DS image is intentionally
-    // stretched to fill this viewport when its native 4:3 ratio differs.
-    FramebufferLayout res = SingleFrameLayout(width, height, false, upright);
-    res.top_screen_enabled = false;
-    res.bottom_screen_enabled = true;
-    res.bottom_screen = res.top_screen;
+    if (upright) {
+        std::swap(width, height);
+    }
+
+    FramebufferLayout res{width, height, false, true, {}, {}, !upright};
+    // Intentionally map the complete lower-screen image to the full main-screen
+    // viewport. This keeps the outer bounds identical and centered in both modes.
+    res.bottom_screen = Common::Rectangle<u32>{0, 0, width, height};
+
+    if (upright) {
+        return reverseLayout(res);
+    }
     return res;
 }
 #endif
