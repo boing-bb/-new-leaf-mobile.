@@ -24,6 +24,7 @@ on:
       - work/new-leaf-v0.1.10-active-screen-scaling
       - work/new-leaf-v0.1.12-clean-display-menu
       - work/new-leaf-v0.1.12-matched-screen-viewport
+      - work/new-leaf-v0.1.13-independent-bottom-viewport
     paths:
       - 'src/android/**'
       - 'android/**'
@@ -73,7 +74,7 @@ jobs:
           ANDROID_KEYSTORE_B64: ''
           ANDROID_KEY_ALIAS: ''
           ANDROID_KEYSTORE_PASS: ''
-          GIT_TAG_NAME: '0.1.12'
+          GIT_TAG_NAME: '0.1.13'
         run: |
           chmod +x src/android/gradlew
           JAVA_HOME="$JAVA_HOME_17_X64" ./.ci/android.sh
@@ -83,11 +84,11 @@ jobs:
           APK_DIR=src/android/app/build/outputs/apk/vanilla/release
           APK_SOURCE=$(find "$APK_DIR" -maxdepth 1 -type f -name '*.apk' ! -name 'New-Leaf-Mobile-*.apk' | head -n 1)
           test -n "$APK_SOURCE"
-          cp "$APK_SOURCE" "$APK_DIR/New-Leaf-Mobile-v0.1.12.apk"
+          cp "$APK_SOURCE" "$APK_DIR/New-Leaf-Mobile-v0.1.13.apk"
 
       - name: Verify versioned APK
         run: |
-          APK_PATH=src/android/app/build/outputs/apk/vanilla/release/New-Leaf-Mobile-v0.1.12.apk
+          APK_PATH=src/android/app/build/outputs/apk/vanilla/release/New-Leaf-Mobile-v0.1.13.apk
           test -s "$APK_PATH"
           ls -lh "$APK_PATH"
 
@@ -99,6 +100,6 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
-# v0.1.12: use the same centered viewport for both New Leaf screens.
+# v0.1.13: calculate the lower-screen viewport independently of global Azahar layout settings.
 
-# Rebuild trigger: matched-screen viewport implementation.
+# Rebuild trigger: independent lower-screen viewport implementation.
