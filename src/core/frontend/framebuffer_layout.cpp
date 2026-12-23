@@ -496,18 +496,14 @@ FramebufferLayout AnimalCrossingBottomFullFrameLayout(u32 width, u32 height, boo
     ASSERT(width > 0);
     ASSERT(height > 0);
 
-    if (upright) {
-        std::swap(width, height);
-    }
-
-    FramebufferLayout res{width, height, false, true, {}, {}, !upright};
-    // Intentionally map the complete lower-screen image to the full main-screen
-    // viewport. This keeps the outer bounds identical, centered, and independent of user layout preferences.
-    res.bottom_screen = Common::Rectangle<u32>{0, 0, width, height};
-
-    if (upright) {
-        return reverseLayout(res);
-    }
+    // Reuse the exact viewport that Azahar calculates for the main (top) screen.
+    // This keeps the enlarged lower screen centered and identical in outer bounds,
+    // while preserving the main screen's aspect-ratio and padding configuration.
+    FramebufferLayout res = SingleFrameLayout(width, height, false, upright);
+    res.bottom_screen = res.top_screen;
+    res.top_screen = {};
+    res.top_screen_enabled = false;
+    res.bottom_screen_enabled = true;
     return res;
 }
 #endif
