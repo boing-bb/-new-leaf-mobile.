@@ -502,7 +502,7 @@ FramebufferLayout AnimalCrossingBottomFullFrameLayout(u32 width, u32 height, boo
 
     FramebufferLayout res{width, height, false, true, {}, {}, !upright};
     // Intentionally map the complete lower-screen image to the full main-screen
-    // viewport. This keeps the outer bounds identical and centered in both modes.
+    // viewport. This keeps the outer bounds identical, centered, and independent of user layout preferences.
     res.bottom_screen = Common::Rectangle<u32>{0, 0, width, height};
 
     if (upright) {
