@@ -491,7 +491,7 @@ FramebufferLayout AnimalCrossingOverlayFrameLayout(u32 width, u32 height, bool s
 // Full-screen lower display: use the exact same viewport as the main screen.
 // This path must not call SingleFrameLayout: that function applies global Azahar
 // aspect-ratio and per-screen stretch settings, which can move or resize the
-// viewport independently of New Leaf's main display.
+// viewport independently of New Leaf's main display, regardless of global layout preferences.
 FramebufferLayout AnimalCrossingBottomFullFrameLayout(u32 width, u32 height, bool upright) {
     ASSERT(width > 0);
     ASSERT(height > 0);
