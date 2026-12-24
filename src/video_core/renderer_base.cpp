@@ -32,6 +32,11 @@ u32 RendererBase::GetResolutionScaleFactor() {
 }
 
 u8 RendererBase::GetSampleCount() const {
+    // MSAA is currently implemented only by the Vulkan renderer. Keep OpenGL
+    // and the software renderer at one sample regardless of the saved setting.
+    if (Settings::GetWorkingGraphicsAPI() != Settings::GraphicsAPI::Vulkan) {
+        return 1;
+    }
     return Settings::GetAntiAliasingSampleCount(Settings::values.antialiasing.GetValue());
 }
 
