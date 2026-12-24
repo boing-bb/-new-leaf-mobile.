@@ -496,12 +496,17 @@ FramebufferLayout AnimalCrossingBottomFullFrameLayout(u32 width, u32 height, boo
     ASSERT(width > 0);
     ASSERT(height > 0);
 
-    // Reuse the exact viewport that Azahar calculates for the main (top) screen.
-    // This keeps the enlarged lower screen centered and identical in outer bounds,
-    // while preserving the main screen's aspect-ratio and padding configuration.
-    FramebufferLayout res = SingleFrameLayout(width, height, false, upright);
-    res.bottom_screen = res.top_screen;
+    // Build the same New Leaf overlay layout used by the main display, then copy
+    // its actual main-screen rectangle into the lower-screen viewport. Using the
+    // generic SingleFrameLayout here produces a different fit and causes offsets.
+    const bool swapped = Settings::values.swap_screen.GetValue();
+    FramebufferLayout res =
+        AnimalCrossingOverlayFrameLayout(width, height, swapped, upright);
+    const Common::Rectangle<u32> main_screen =
+        swapped ? res.bottom_screen : res.top_screen;
+
     res.top_screen = {};
+    res.bottom_screen = main_screen;
     res.top_screen_enabled = false;
     res.bottom_screen_enabled = true;
     return res;
