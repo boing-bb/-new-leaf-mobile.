@@ -286,6 +286,8 @@
     <string name="linear_filtering_description">Enables linear filtering, which causes game visuals to appear smoother.</string>
     <string name="use_integer_scaling">Integer Scaling</string>
     <string name="use_integer_scaling_description">Scales the screens with an integer multiplier of the original 3DS screen. For layouts with two different screen sizes, the largest screen is integer-scaled.</string>
+    <string name="antialiasing">Anti-Aliasing (Vulkan only)</string>
+    <string name="antialiasing_description">Smooths polygon edges using multi-sample anti-aliasing. Available only with Vulkan. Higher levels use more GPU memory and processing power; keep disabled if performance drops.</string>
     <string name="texture_filter_name">Texture Filter</string>
     <string name="texture_filter_description">Enhances the visuals of applications by applying a filter to textures. The supported filters are Anime4K Ultrafast, Bicubic, ScaleForce, xBRZ freescale, and MMPX.</string>
     <string name="delay_render_thread">Delay Game Render Thread</string>
