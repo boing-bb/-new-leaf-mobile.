@@ -965,6 +965,18 @@ class SettingsFragmentPresenter(
                 )
             )
             add(
+                SingleChoiceSetting(
+                    editingSettings,
+                    IntSetting.ANTIALIASING,
+                    R.string.antialiasing,
+                    R.string.antialiasing_description,
+                    R.array.antialiasingNames,
+                    R.array.antialiasingValues,
+                    IntSetting.ANTIALIASING.key,
+                    IntSetting.ANTIALIASING.defaultValue
+                )
+            )
+            add(
                 SwitchSetting(
                     editingSettings,
                     BooleanSetting.USE_INTEGER_SCALING,
