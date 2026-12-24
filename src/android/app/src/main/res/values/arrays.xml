@@ -315,6 +315,18 @@
         <item>2</item>
     </integer-array>
 
+    <string-array name="antialiasingNames">
+        <item>@string/none</item>
+        <item>MSAA 2x</item>
+        <item>MSAA 4x</item>
+    </string-array>
+
+    <integer-array name="antialiasingValues">
+        <item>0</item>
+        <item>1</item>
+        <item>2</item>
+    </integer-array>
+
     <string-array name="textureFilterNames">
         <item>@string/none</item>
         <item>@string/anime4k</item>
