@@ -66,7 +66,7 @@ object DirectoryInitialization {
      * is a Storage Access Framework tree URI, not a normal filesystem path.
      */
     private fun installBundledMods(context: Context) {
-        const val assetRoot = "newleaf_mods"
+        val assetRoot = "newleaf_mods"
         try {
             val entries = context.assets.list(assetRoot)
             if (entries.isNullOrEmpty()) return
