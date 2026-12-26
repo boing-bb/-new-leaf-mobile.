@@ -42,6 +42,7 @@ object DirectoryInitialization {
             directoryState = if (hasWriteAccess(context)) {
                 if (setCitraUserDirectory()) {
                     CitraApplication.documentsTree.setRoot(Uri.parse(userPath))
+                    installBundledMods(context)
                     NativeLibrary.createLogFile()
                     NativeLibrary.logUserDirectory(userPath.toString())
                     NativeLibrary.createConfigFile()
@@ -56,6 +57,64 @@ object DirectoryInitialization {
         }
         isCitraDirectoryInitializationRunning.set(false)
         return directoryState
+    }
+
+    /**
+     * Installs the bundled New Leaf mod tree into Azahar's load directory.
+     *
+     * APK assets are copied through DocumentsTree because the selected user directory
+     * is a Storage Access Framework tree URI, not a normal filesystem path.
+     */
+    private fun installBundledMods(context: Context) {
+        const val assetRoot = "newleaf_mods"
+        try {
+            val entries = context.assets.list(assetRoot)
+            if (entries.isNullOrEmpty()) return
+            copyAssetTreeToDocuments(assetRoot, "/load/mods", context)
+            Log.info("[DirectoryInitialization] Bundled New Leaf mods installed")
+        } catch (e: Exception) {
+            Log.error("[DirectoryInitialization] Failed to install bundled New Leaf mods: ${e.message}")
+        }
+    }
+
+    private fun copyAssetTreeToDocuments(assetPath: String, targetPath: String, context: Context) {
+        val entries = context.assets.list(assetPath)
+        if (!entries.isNullOrEmpty()) {
+            if (CitraApplication.documentsTree.folderUriHelper(targetPath, true) == null) {
+                throw IOException("Cannot create mod directory: $targetPath")
+            }
+            for (entry in entries) {
+                copyAssetTreeToDocuments(
+                    "$assetPath/$entry",
+                    "$targetPath/$entry",
+                    context
+                )
+            }
+            return
+        }
+
+        val parentPath = targetPath.substringBeforeLast('/')
+        val filename = targetPath.substringAfterLast('/')
+        if (CitraApplication.documentsTree.folderUriHelper(parentPath, true) == null) {
+            throw IOException("Cannot create mod directory: $parentPath")
+        }
+
+        // Never overwrite an existing mod file: this preserves user changes and custom patches.
+        if (CitraApplication.documentsTree.exists(targetPath)) return
+        if (!CitraApplication.documentsTree.createFile(parentPath, filename)) {
+            throw IOException("Cannot create mod file: $targetPath")
+        }
+
+        val destinationUri = CitraApplication.documentsTree.getUri(targetPath)
+        if (destinationUri == Uri.EMPTY) {
+            throw IOException("Cannot resolve mod file: $targetPath")
+        }
+
+        context.assets.open(assetPath).use { input ->
+            val output = context.contentResolver.openOutputStream(destinationUri, "wt")
+                ?: throw IOException("Cannot open mod file for writing: $targetPath")
+            output.use { input.copyTo(it) }
+        }
     }
 
     private fun deleteDirectoryRecursively(file: File) {
