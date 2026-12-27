@@ -99,9 +99,14 @@ object DirectoryInitialization {
             throw IOException("Cannot create mod directory: $parentPath")
         }
 
-        // Never overwrite an existing mod file: this preserves user changes and custom patches.
-        if (CitraApplication.documentsTree.exists(targetPath)) return
-        if (!CitraApplication.documentsTree.createFile(parentPath, filename)) {
+        // Preserve existing user files. If an earlier installation was interrupted after
+        // creating a file but before writing its bytes, retry the empty file instead of
+        // treating it as a completed installation.
+        val fileExists = CitraApplication.documentsTree.exists(targetPath)
+        if (fileExists && CitraApplication.documentsTree.getFileSize(targetPath) > 0L) return
+        if (!fileExists &&
+            !CitraApplication.documentsTree.createFile(parentPath, filename)
+        ) {
             throw IOException("Cannot create mod file: $targetPath")
         }
 
